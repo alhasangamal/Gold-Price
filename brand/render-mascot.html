@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@700&family=IBM+Plex+Sans+Arabic:wght@600&display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0;background:transparent}
+  .v{display:none}
+  /* الشعار: الشخصية طالعة من إطار ذهبي */
+  .badge{position:relative;width:var(--s);height:var(--s)}
+  .badge .ring{position:absolute;left:7%;right:7%;bottom:4%;aspect-ratio:1;border-radius:50%;
+    background:radial-gradient(circle at 50% 35%,#1E2B4A,#0E1526 62%,#070B14);
+    box-shadow:inset 0 0 0 calc(var(--s)*.014) #B8832A,inset 0 0 0 calc(var(--s)*.022) #FFE39A,0 calc(var(--s)*.03) calc(var(--s)*.08) rgba(0,0,0,.35)}
+  .badge .glow{position:absolute;left:20%;right:20%;bottom:20%;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,rgba(255,196,77,.45),transparent)}
+  .badge .clip{position:absolute;inset:0;
+    -webkit-mask:linear-gradient(#000 0 0) top/100% 52% no-repeat,radial-gradient(circle at 50% 54.1%,#000 0 42.6%,transparent 42.8%);
+    mask:linear-gradient(#000 0 0) top/100% 52% no-repeat,radial-gradient(circle at 50% 54.1%,#000 0 42.6%,transparent 42.8%)}
+  .badge img{position:absolute;left:50%;transform:translateX(-50%);top:-5.5%;height:95%}
+  body[data-v="logo"] #logo,body[data-v="avatar"] #avatar,body[data-v="full"] #full{display:block}
+  #avatar{width:640px;height:640px;position:relative;overflow:hidden;background:radial-gradient(circle at 50% 42%,#22325A,#0E1526 60%,#070B14)}
+  #avatar .g{position:absolute;left:15%;right:15%;top:30%;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,rgba(255,196,77,.4),transparent)}
+  #avatar img{position:absolute;left:50%;transform:translateX(-50%);top:14px;height:700px}
+  #full{width:1700px;height:560px}
+  body[data-v="full"] #full{display:flex;align-items:center;gap:40px;padding:0 80px;box-sizing:border-box}
+  .wm .a{font-family:"Reem Kufi";font-weight:700;font-size:170px;line-height:1.05;
+    background:linear-gradient(180deg,#FFF1C2,#FFD46B 42%,#D18F27);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .wm .b{font-family:"IBM Plex Sans Arabic";font-weight:600;font-size:48px;color:#C9B78F}
+</style>
+</head>
+<body>
+  <div id="logo" class="v"><div class="badge" style="--s:1024px"><div class="ring"></div><div class="glow"></div><div class="clip"><img src="mascot.svg" alt=""></div></div></div>
+  <div id="avatar" class="v"><div class="g"></div><img src="mascot.svg" alt=""></div>
+  <div id="full" class="v"><div class="badge" style="--s:500px"><div class="ring"></div><div class="glow"></div><div class="clip"><img src="mascot.svg" alt=""></div></div>
+    <div class="wm"><div class="a">لحظة بلحظة</div><div class="b">أسعار الذهب في مصر • مباشر وبالذكاء الاصطناعي</div></div></div>
+<script>document.body.dataset.v=new URLSearchParams(location.search).get("v")||"logo"</script>
+</body>
+</html>

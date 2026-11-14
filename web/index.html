@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>لحظة بلحظة • سعر الذهب اليوم في مصر</title>
+<meta name="description" content="سعر الذهب في مصر لحظة بلحظة لعيار 24 و21 و18، مع توقع سعر بكرة بالذكاء الاصطناعي وتحليل مناسب للبيع ولا الشراء.">
+<meta name="theme-color" content="#070B14" id="themeColor">
+<script>/* الوضع المحفوظ قبل الرسم عشان الصفحة متفلاشش */(function(){try{var t=localStorage.getItem("theme");if(!t&&matchMedia("(prefers-color-scheme: light)").matches)t="light";if(t==="light")document.documentElement.setAttribute("data-theme","light")}catch(e){}})();</script>
+<meta property="og:title" content="لحظة بلحظة • سعر الذهب اليوم">
+<meta property="og:description" content="أسعار الذهب مباشر + توقع بكرة بالذكاء الاصطناعي">
+<meta property="og:image" content="/brand/logo-full-dark.png">
+<link rel="icon" href="/brand/logo-mark.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/brand/logo-mark.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css?v={{v}}">
+<link rel="preload" href="/app.js?v={{v}}" as="script">
+<link rel="preload" href="/brand/mascot.svg?v={{v}}" as="fetch" crossorigin>
+<meta name="author" content="{{owner}}">
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+
+<!-- ============ الشريط العلوي ============ -->
+<header class="nav" id="nav">
+  <a class="brand" href="#top" aria-label="لحظة بلحظة — موقع {{owner}}">
+    <img src="/brand/logo-mascot-128.png?v={{v}}" alt="" width="46" height="46">
+    <span class="brand-txt">
+      <span class="brand-name">لحظة بلحظة</span>
+      <span class="brand-owner">موقع <b id="ownerName">{{owner}}</b></span>
+    </span>
+  </a>
+  <nav class="links" aria-label="أقسام الموقع">
+    <a href="#prices">الأسعار</a>
+    <a href="#chart">الرسم</a>
+    <a href="#scale">الميزان</a>
+    <a href="#tomorrow">بكرة</a>
+    <a href="#calc">الحاسبة</a>
+  </nav>
+  <div class="live-pill" id="livePill"><span class="dot"></span><span>مباشر</span><b id="clock">—</b></div>
+  <button class="theme-btn" id="themeBtn" type="button" aria-label="تبديل الوضع النهاري والليلي" title="نهاري / ليلي">
+    <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
+    <svg class="moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 13.2A8.5 8.5 0 0 1 10.8 3a7 7 0 1 0 10.2 10.2Z"/></svg>
+  </button>
+</header>
+
+<button class="to-top" id="toTop" type="button" aria-label="الرجوع لأعلى الصفحة" title="لأعلى">
+  <svg class="ring" viewBox="0 0 54 54" aria-hidden="true"><circle class="bgc" cx="27" cy="27" r="24"/><circle class="val" id="toTopRing" cx="27" cy="27" r="24"/></svg>
+  <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+</button>
+
+<main id="top">
+<!-- ============ البداية ============ -->
+<section class="hero">
+  <div class="hero-copy reveal">
+    <p class="hello">أهلًا بيك 👋 أنا <b>{{owner}}</b>، وده موقعي لمتابعة الدهب لحظة بلحظة</p>
+    <p class="eyebrow"><span class="spark">✦</span> <span id="heroDate">—</span></p>
+    <h1>سعر <span class="shimmer">الذهب</span> دلوقتي</h1>
+
+    <div class="karat-tabs" role="tablist" aria-label="اختار العيار">
+      <button role="tab" data-k="24" aria-selected="false"><i>24</i><small>عيار</small></button>
+      <button role="tab" data-k="21" aria-selected="true"><i>21</i><small>عيار</small></button>
+      <button role="tab" data-k="18" aria-selected="false"><i>18</i><small>عيار</small></button>
+    </div>
+
+    <div class="big-price" aria-live="polite">
+      <div class="odo xl" id="heroPrice" dir="ltr"></div>
+      <span class="unit">جنيه / جرام</span>
+    </div>
+    <div class="chips">
+      <span class="chip" id="chipDay">—</span>
+      <span class="chip" id="chipYday">—</span>
+    </div>
+    <div class="pair">
+      <div><small>🛒 سعر الشراء (بتدفعه)</small><b id="heroBuy">—</b></div>
+      <div><small>💰 سعر البيع (بتقبضه)</small><b id="heroSell">—</b></div>
+    </div>
+    <svg class="pulse" id="heroPulse" viewBox="0 0 600 60" preserveAspectRatio="none" aria-hidden="true"><path d=""/></svg>
+    <p class="updated">آخر تحديث <b id="heroUpdated">—</b> • بيتحدث كل دقيقة</p>
+  </div>
+
+  <div class="stage reveal" id="stage">
+    <div class="coin" id="coin" aria-hidden="true">
+      <canvas id="molten"></canvas>
+      <div class="coin-rim"></div>
+      <span class="coin-k" id="coinK">21</span>
+    </div>
+    <div class="bubble" id="bubble" role="status" aria-live="polite"><span id="bubbleText">أهلًا! ثواني بجيبلك السعر…</span></div>
+    <button class="mascot-btn" id="mascot" type="button" data-src="/brand/mascot.svg?v={{v}}" aria-label="الشخصية — دوس عليها عشان تقولك معلومة"></button>
+    <div class="stage-floor" aria-hidden="true"></div>
+    <p class="coin-hint"><span class="hint-mouse">دوس عليّا وأنا أقولك معلومة ✦</span><span class="hint-touch">المسني وأنا أقولك معلومة ✦</span></p>
+  </div>
+</section>
+
+<!-- ============ الأسعار ============ -->
+<section id="prices" class="section">
+  <header class="sec-head reveal">
+    <span class="kicker">01</span>
+    <h2>كل الأسعار في نظرة</h2>
+    <p>شراء وبيع لكل عيار، وأعلى وأدنى سعر النهارده</p>
+  </header>
+  <div class="cards" id="cards"></div>
+  <div class="minis reveal">
+    <div class="mini"><small>🪙 الجنيه الذهب</small><b id="miniPound">—</b></div>
+    <div class="mini"><small>🌍 الأونصة عالميًا</small><b id="miniOunce">—</b></div>
+    <div class="mini"><small>💵 دولار الصاغة</small><b id="miniUsd">—</b></div>
+    <div class="mini"><small>📡 قراءات النهارده</small><b id="miniN">—</b></div>
+  </div>
+</section>
+
+<!-- ============ الرسم ============ -->
+<section id="chart" class="section">
+  <header class="sec-head reveal">
+    <span class="kicker">02</span>
+    <h2>حركة السعر</h2>
+    <p>مرّر على الرسم عشان تشوف السعر في أي لحظة</p>
+  </header>
+  <div class="panel chart-panel reveal">
+    <div class="chart-bar">
+      <div class="seg" id="chartKarat" role="tablist" aria-label="العيار">
+        <button data-k="24">24</button><button data-k="21" class="on">21</button><button data-k="18">18</button>
+      </div>
+      <div class="seg" id="chartRange" role="tablist" aria-label="الفترة">
+        <button data-r="day" class="on">النهارده</button><button data-r="7">أسبوع</button>
+        <button data-r="30">شهر</button><button data-r="90">3 شهور</button><button data-r="365">سنة</button>
+      </div>
+    </div>
+    <div class="chart-head">
+      <div><small id="chartLabel">عيار 21 • النهارده</small><b id="chartVal">—</b></div>
+      <span class="chip" id="chartChg">—</span>
+    </div>
+    <div class="chart" id="chartBox"><svg id="chartSvg" role="img" aria-label="رسم حركة سعر الذهب"></svg>
+      <div class="tip" id="chartTip" hidden><b></b><small></small></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ الميزان ============ -->
+<section id="scale" class="section">
+  <header class="sec-head reveal">
+    <span class="kicker">03</span>
+    <h2>ميزان السوق</h2>
+    <p>الذكاء الاصطناعي بيحط كل عامل في كفّته… والميزان بيقولك: بيع ولا شراء؟</p>
+  </header>
+  <div class="scale-grid">
+    <div class="panel scale-panel reveal">
+      <svg id="scaleSvg" viewBox="0 0 600 430" aria-hidden="true">
+        <defs>
+          <linearGradient id="gGold" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#FFF1C2"/><stop offset=".45" stop-color="#F4C258"/><stop offset="1" stop-color="#B07018"/>
+          </linearGradient>
+          <linearGradient id="gGoldH" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#9C6414"/><stop offset=".5" stop-color="#FFE39A"/><stop offset="1" stop-color="#9C6414"/>
+          </linearGradient>
+          <radialGradient id="gCoin" cx=".4" cy=".35" r=".7">
+            <stop offset="0" stop-color="#FFF4CF"/><stop offset=".6" stop-color="#F0B845"/><stop offset="1" stop-color="#9A5F12"/>
+          </radialGradient>
+        </defs>
+        <ellipse cx="300" cy="402" rx="120" ry="10" fill="#000" opacity=".35"/>
+        <path d="M232 400 L368 400 L346 372 L254 372 Z" fill="url(#gGoldH)"/>
+        <rect x="292" y="120" width="16" height="256" rx="6" fill="url(#gGoldH)"/>
+        <path d="M300 84 L312 110 L288 110 Z" fill="url(#gGold)"/>
+        <g id="beam">
+          <rect x="88" y="112" width="424" height="12" rx="6" fill="url(#gGoldH)"/>
+          <circle cx="300" cy="118" r="15" fill="url(#gCoin)" stroke="#7A4A0C" stroke-width="2"/>
+          <path id="needle" d="M300 118 L300 186" stroke="#FFF1C2" stroke-width="3" stroke-linecap="round"/>
+        </g>
+        <g id="panR" class="pan buy">
+          <path d="M0 0 L-62 120 M0 0 L62 120" stroke="#E6B85A" stroke-width="1.6" opacity=".8"/>
+          <circle r="6" fill="url(#gCoin)"/>
+          <g class="coins" transform="translate(0,118)"></g>
+          <path d="M-84 120 Q0 168 84 120 Z" fill="url(#gGold)"/>
+          <text y="194" text-anchor="middle" class="pan-l">شراء</text>
+        </g>
+        <g id="panL" class="pan sell">
+          <path d="M0 0 L-62 120 M0 0 L62 120" stroke="#E6B85A" stroke-width="1.6" opacity=".8"/>
+          <circle r="6" fill="url(#gCoin)"/>
+          <g class="coins" transform="translate(0,118)"></g>
+          <path d="M-84 120 Q0 168 84 120 Z" fill="url(#gGold)"/>
+          <text y="194" text-anchor="middle" class="pan-l">بيع</text>
+        </g>
+      </svg>
+      <div class="verdict">
+        <span class="v-tag" id="vTag">جاري التحليل…</span>
+        <b class="v-score" id="vScore" dir="ltr">0</b>
+        <p id="vAdvice"></p>
+      </div>
+    </div>
+    <div class="panel factors reveal">
+      <h3>وزن كل عامل</h3>
+      <div class="fx-legend"><span class="sell">← يرجّح البيع</span><span class="buy">يرجّح الشراء →</span></div>
+      <ol id="factorList"></ol>
+      <p class="fine" id="spreadNote"></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ بكرة ============ -->
+<section id="tomorrow" class="section">
+  <header class="sec-head reveal">
+    <span class="kicker">04</span>
+    <h2>سعر بكرة</h2>
+    <p id="fcSub">توقع الذكاء الاصطناعي لسعر اليوم الجاي</p>
+  </header>
+  <div class="fc-grid" id="fcGrid"></div>
+  <p class="fine center reveal" id="fcNote"></p>
+</section>
+
+<!-- ============ الحاسبة ============ -->
+<section id="calc" class="section">
+  <header class="sec-head reveal">
+    <span class="kicker">05</span>
+    <h2>احسبها</h2>
+    <p>اعرف تمن الذهب اللي ناوي تشتريه أو تبيعه بسعر اللحظة دي</p>
+  </header>
+  <div class="panel calc reveal">
+    <div class="calc-controls">
+      <div class="seg" id="calcMode"><button data-m="buy" class="on">هشتري</button><button data-m="sell">هبيع</button></div>
+      <div class="seg" id="calcKarat"><button data-k="24">24</button><button data-k="21" class="on">21</button><button data-k="18">18</button></div>
+      <label class="grams">
+        <span>الوزن</span>
+        <input id="gramsInput" type="number" inputmode="decimal" min="0.1" step="0.1" value="10" aria-label="الوزن بالجرام">
+        <span>جرام</span>
+      </label>
+      <input id="gramsRange" type="range" min="1" max="200" step="1" value="10" aria-label="الوزن">
+    </div>
+    <div class="calc-out">
+      <img class="peek" src="/brand/mascot.svg?v={{v}}" alt="" width="120" height="162" loading="lazy">
+      <small id="calcLabel">هتدفع تقريبًا</small>
+      <div class="odo lg" id="calcTotal" dir="ltr"></div>
+      <span class="unit">جنيه</span>
+      <p class="fine">* السعر بدون مصنعية. المصنعية بتختلف حسب المحل والقطعة.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ تيليجرام ============ -->
+<section class="section cta reveal">
+  <div class="cta-card">
+    <img src="/brand/logo-mascot-512.png?v={{v}}" alt="" width="120" height="120" loading="lazy">
+    <div>
+      <h2>الأسعار توصلك لحد عندك</h2>
+      <p>تقرير كل ساعة برسومات، وتوقع بكرة كل يوم الساعة 9 م، وتحليل بيع/شراء 3 مرات في اليوم — على تيليجرام.</p>
+    </div>
+    <a class="btn" id="tgBtn" href="#" target="_blank" rel="noopener">اشترك في البوت ✦</a>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <img src="/brand/logo-mascot-128.png?v={{v}}" alt="" width="56" height="56" loading="lazy">
+  <p class="foot-owner">صاحب الموقع: <b>{{owner}}</b></p>
+  <p>لحظة بلحظة © <span id="year"></span> • مصدر الأسعار: golden-circle.net</p>
+  <p class="fine">البيانات معلوماتية. التوقعات والتحليلات آلية وإحصائية وليست نصيحة استثمارية.</p>
+</footer>
+
+<script src="/app.js?v={{v}}" defer></script>
+</body>
+</html>

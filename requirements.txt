@@ -1,0 +1,15 @@
+requests>=2.32
+pandas>=2.2
+numpy>=2.0
+matplotlib>=3.9
+scikit-learn>=1.5
+lightgbm>=4.5
+apscheduler>=3.10,<4
+python-dotenv>=1.0
+tzdata
+arabic-reshaper>=3.0
+python-bidi>=0.5
+joblib>=1.4
+fastapi>=0.115
+uvicorn[standard]>=0.30
+pillow>=10

@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>شعار أسعار الذهب لحظة بلحظة</title>
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="38%" r="75%">
+      <stop offset="0" stop-color="#1B2742"/>
+      <stop offset="0.6" stop-color="#0E1526"/>
+      <stop offset="1" stop-color="#070B14"/>
+    </radialGradient>
+    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFE7A3"/>
+      <stop offset="0.45" stop-color="#C8902E"/>
+      <stop offset="1" stop-color="#FFD978"/>
+    </linearGradient>
+    <linearGradient id="top" x1="0" y1="0" x2="0.3" y2="1">
+      <stop offset="0" stop-color="#FFF4C8"/>
+      <stop offset="0.5" stop-color="#FFD46B"/>
+      <stop offset="1" stop-color="#E9A93A"/>
+    </linearGradient>
+    <linearGradient id="front" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F6BE4F"/>
+      <stop offset="0.55" stop-color="#D99325"/>
+      <stop offset="1" stop-color="#A86614"/>
+    </linearGradient>
+    <linearGradient id="side" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#B8741A"/>
+      <stop offset="1" stop-color="#7E4A0C"/>
+    </linearGradient>
+    <linearGradient id="sideL" x1="1" y1="0" x2="0" y2="0">
+      <stop offset="0" stop-color="#C98522"/>
+      <stop offset="1" stop-color="#93590F"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.75"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="62%" r="45%">
+      <stop offset="0" stop-color="#FFC44D" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#FFC44D" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="topClip"><polygon points="186,196 326,196 376,262 136,262"/></clipPath>
+  </defs>
+
+  <rect x="8" y="8" width="496" height="496" rx="116" fill="url(#bg)"/>
+  <rect x="8" y="8" width="496" height="496" rx="116" fill="none" stroke="url(#ring)" stroke-width="6" opacity="0.9"/>
+  <ellipse cx="256" cy="282" rx="190" ry="120" fill="url(#glow)"/>
+
+  <!-- السبيكة -->
+  <ellipse cx="256" cy="376" rx="150" ry="9" fill="#000" opacity="0.35"/>
+  <polygon points="136,262 104,370 132,370 160,262" fill="url(#sideL)"/>
+  <polygon points="376,262 352,262 380,370 408,370" fill="url(#side)"/>
+  <polygon points="136,262 376,262 408,370 104,370" fill="url(#front)"/>
+  <polygon points="186,196 326,196 376,262 136,262" fill="url(#top)"/>
+  <g clip-path="url(#topClip)">
+    <polygon points="210,190 250,190 196,270 156,270" fill="url(#shine)" opacity="0.8"/>
+  </g>
+  <polyline points="136,262 376,262" fill="none" stroke="#FFF1C2" stroke-width="3" opacity="0.8"/>
+
+  <!-- نبض السعر محفور على الوش -->
+  <polyline points="128,322 196,322 218,296 242,346 270,274 296,322 384,322"
+            fill="none" stroke="#6B3A06" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/>
+  <polyline points="128,318 196,318 218,292 242,342 270,270 296,318 384,318"
+            fill="none" stroke="#FFF3CF" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="384" cy="318" r="10" fill="#FFF3CF"/>
+
+  <!-- لمعة -->
+  <path d="M368 150 L376 176 L402 184 L376 192 L368 218 L360 192 L334 184 L360 176 Z" fill="#FFF6D8"/>
+  <path d="M150 168 L154 180 L166 184 L154 188 L150 200 L146 188 L134 184 L146 180 Z" fill="#FFE7A3" opacity="0.8"/>
+</svg>
