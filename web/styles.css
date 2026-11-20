@@ -501,11 +501,9 @@ html.static *,html.static *::before,html.static *::after{transition:none!importa
 @keyframes ripple{0%{transform:scale(1);opacity:.45}100%{transform:scale(4.2);opacity:0}}
 @keyframes fadeIn{to{opacity:1}}
 
-/* السبارك لاين بيترسم لما الكارت يظهر */
-.kspark [data-f="line"]{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.6s cubic-bezier(.45,.05,.25,1) .25s}
-.kspark [data-f="area"]{opacity:0;transition:opacity .9s .9s}
-.kcard.in .kspark [data-f="line"],html.static .kspark [data-f="line"]{stroke-dashoffset:0}
-.kcard.in .kspark [data-f="area"],html.static .kspark [data-f="area"]{opacity:1}
+/* السبارك لاين بيتكشف من الشمال لليمين (زي الزمن) لما الكارت يظهر */
+.kspark{clip-path:inset(0 100% 0 0);transition:clip-path 1.6s cubic-bezier(.45,.05,.25,1) .25s}
+.kcard.in .kspark,html.static .kspark{clip-path:inset(0 0 0 0)}
 
 /* التولتيب بيظهر بنعومة */
 .tip{transition:left .12s ease-out,top .12s ease-out,opacity .15s}
@@ -513,6 +511,9 @@ html.static *,html.static *::before,html.static *::after{transition:none!importa
 
 @media (prefers-reduced-motion:reduce){
   .hand-u path,.doodle-circle path{stroke-dashoffset:0;animation:none;transition:none}
-  .kspark [data-f="line"]{stroke-dashoffset:0}.kspark [data-f="area"]{opacity:1}
+  .kspark{clip-path:none;transition:none}
   .live-dot .ripple{display:none}
 }
+
+/* خط «حركة النهارده» بيترسم لما يظهر (على الموبايل بيبقى تحت الشخصية) */
+.hero-copy:not(.in) .pulse path{animation-play-state:paused}

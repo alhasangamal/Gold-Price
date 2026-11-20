@@ -252,7 +252,7 @@ function renderCards() {
         <div class="krow"><span>💰 سعر البيع</span><b data-f="sell">—</b></div>
         <svg class="kspark" viewBox="0 0 300 64" preserveAspectRatio="none">
           <defs><linearGradient id="kg${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--g2)" stop-opacity=".35"/><stop offset="1" style="stop-color:var(--g2)" stop-opacity="0"/></linearGradient></defs>
-          <path data-f="area" fill="url(#kg${k})"/><path data-f="line" pathLength="1" fill="none" style="stroke:var(--g2)" stroke-width="2" vector-effect="non-scaling-stroke"/>
+          <path data-f="area" fill="url(#kg${k})"/><path data-f="line" fill="none" style="stroke:var(--g2)" stroke-width="2" vector-effect="non-scaling-stroke"/>
         </svg>
         <div class="krange" dir="ltr"><span data-f="pos"></span></div>
         <div class="krange-l" dir="ltr"><span>أدنى <b data-f="low"></b></span><span>أعلى <b data-f="high"></b></span></div>
@@ -347,12 +347,15 @@ function renderChart(animate) {
     el("text", { x: W - m.r, y: Y(o) - 6, "text-anchor": "end", fill: cssVar("--dim"), "font-size": 11 }, svg).textContent = "الافتتاح"; }
   segs.filter(s => s.length > 1).forEach(s => { const d = segD(s); el("path", { class: "glow", d, "clip-path": "url(#reveal)" }, svg);
     el("path", { class: "line", d, "clip-path": "url(#reveal)" }, svg); });
-  if (anim) { cr.getBoundingClientRect();
-    cr.animate([{ width: 0 }, { width: W }], { duration: DUR, easing: "cubic-bezier(.45,.05,.25,1)", fill: "forwards" })
-      .onfinish = () => cr.setAttribute("width", W);
-    // أمان: لو المتصفح وقّف الأنيميشن (تاب في الخلفية مثلًا) الرسم يظهر برضه
-    setTimeout(() => { cr.getAnimations?.().forEach(a => a.finish()); cr.setAttribute("width", W); }, DUR + 400);
-    svg.animate([{ opacity: .35 }, { opacity: 1 }], { duration: 350, easing: "ease-out" }); }
+  if (anim) {
+    // الستارة بتتحرك بتغيير الـ attribute نفسه كل فريم: بيشتغل في كل المتصفحات (حتى Safari)
+    const t0a = performance.now(), ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+    const step = now => { const k = Math.min((now - t0a) / DUR, 1); cr.setAttribute("width", (W * ease(k)).toFixed(1));
+      if (k < 1 && cr.isConnected) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+    // أمان: لو المتصفح وقّف الفريمات (تاب في الخلفية مثلًا) الرسم يظهر برضه
+    setTimeout(() => { if (cr.isConnected) cr.setAttribute("width", W); }, DUR + 500);
+  }
 
   // أعلى/أدنى + آخر نقطة
   const hi = pts.reduce((a, b) => b[1] > a[1] ? b : a), lo = pts.reduce((a, b) => b[1] < a[1] ? b : a);
@@ -551,7 +554,8 @@ function checkReveal() {
   const lim = innerHeight * .92;
   for (const n of pending) { const r = n.getBoundingClientRect();
     if (r.top < lim && r.bottom > 0) { n.classList.add("in"); pending.delete(n);
-      if (n.classList.contains("scale-panel") && S.signal) { scale.th = -scale.target * 1.6 || 10; swing(); } } }
+      if (n.classList.contains("scale-panel") && S.signal) { scale.th = -scale.target * 1.6 || 10; swing(); }
+      if (n.classList.contains("chart-panel")) { S.chartSeen = true; if (chartPts.length || chartData().length) renderChart(true); } } }
 }
 const reveal = n => { pending.add(n); setTimeout(checkReveal, 30); };
 addEventListener("scroll", checkReveal, { passive: true });
@@ -626,10 +630,10 @@ async function bootstrap() {
     S.today = b.today; applyLive(b.live);
     if (b.signal && !b.signal.error) { S.signal = b.signal; renderSignal(true); }
     if (b.forecast && !b.forecast.error) { S.fc = b.forecast; renderForecast(); }
-    applyMeta(b.meta); renderPulse(); renderCards(); renderChart(!STATIC); buildTips();
+    applyMeta(b.meta); renderPulse(); renderCards(); renderChart(!STATIC && !!S.chartSeen); buildTips();
     if (STATIC && location.hash) setTimeout(() => $(location.hash)?.scrollIntoView(), 300);
   } catch {
-    await Promise.all([loadLive(), loadToday()]); renderChart(true); loadModels(true);
+    await Promise.all([loadLive(), loadToday()]); renderChart(!!S.chartSeen); loadModels(true);
   }
 }
 
