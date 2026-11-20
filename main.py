@@ -49,8 +49,15 @@ def _safe(fn, name):
     def wrapper():
         try:
             fn()
-        except Exception:  # noqa: BLE001
-            log.exception("فشل المهمة: %s", name)
+        except (ConnectionError, TimeoutError, OSError) as e:
+            # انقطاع النت متوقع: سطر واحد في اللوج بدل traceback من 60 سطر
+            log.warning("المهمة %s: مفيش نت (%s)", name, str(e)[:120])
+        except Exception as e:  # noqa: BLE001
+            import requests
+            if isinstance(e, requests.RequestException):
+                log.warning("المهمة %s: مشكلة شبكة (%s)", name, str(e)[:120])
+            else:
+                log.exception("فشل المهمة: %s", name)
     wrapper.__name__ = name
     return wrapper
 
@@ -101,22 +108,50 @@ def cmd_export():
     print(f"تم التصدير إلى {out}")
 
 
+def cmd_repair():
+    """فحص وإصلاح البيانات: السعر الرسمي الناقص، القراءات المتكررة، الإشارات من غير تاريخ."""
+    from gold import maintenance, scraper
+    before = scraper.days_needing_repair()
+    print(f"أيام محتاجة سعر رسمي: {len(before)}")
+    maintenance.run_backfill()
+    after = scraper.days_needing_repair()
+    print(f"اتصلح: {len(before) - len(after)} | لسه (المصدر نفسه مفيهوش): {[d.isoformat() for d in after]}")
+    with db.connect() as con:
+        n = con.execute("""DELETE FROM ticks WHERE id NOT IN (
+                               SELECT MIN(id) FROM ticks GROUP BY substr(ts,1,16))""").rowcount
+        print(f"قراءات متكررة في نفس الدقيقة اتمسحت: {n}")
+        n = con.execute("UPDATE signals SET date=substr(made_at,1,10) WHERE date IS NULL").rowcount
+        print(f"إشارات اتظبط تاريخها: {n}")
+    db.fill_prediction_actuals()
+    print("اتحدثت الأسعار الفعلية للتوقعات القديمة بالسعر الرسمي")
+
+
 def cmd_run():
     from apscheduler.schedulers.blocking import BlockingScheduler
     from apscheduler.triggers.cron import CronTrigger
-    from gold import bot, evaluation, report, scraper
+    from datetime import datetime, timedelta
+
+    from gold import bot, maintenance, report, scraper
 
     sched = BlockingScheduler(timezone=TZ)
     common = {"max_instances": 1, "coalesce": True, "misfire_grace_time": 120}
+    # لو الجهاز كان نايم وقت الميعاد وصحي بعده بشوية، المهمة اليومية تتنفذ برضه
+    daily = {**common, "misfire_grace_time": 6 * 3600}
 
     sched.add_job(_safe(scraper.scrape_once, "scrape"), "interval",
                   seconds=SCRAPE_EVERY_SECONDS, **common, id="scrape")
-    sched.add_job(_safe(scraper.backfill_history, "backfill"),
-                  CronTrigger(hour=3, minute=0, timezone=TZ), **common, id="backfill")
+    sched.add_job(_safe(maintenance.run_backfill, "backfill"),
+                  CronTrigger(hour=3, minute=0, timezone=TZ), **daily, id="backfill")
 
     h, m = _hm(RETRAIN_TIME)
-    sched.add_job(_safe(evaluation.retrain_and_evaluate, "retrain"),
-                  CronTrigger(hour=h, minute=m, timezone=TZ), **common, id="retrain")
+    sched.add_job(_safe(maintenance.run_retrain, "retrain"),
+                  CronTrigger(hour=h, minute=m, timezone=TZ), **daily, id="retrain")
+
+    # تعويض أي مهمة فاتت: بعد التشغيل بدقيقتين، وبعدين كل 30 دقيقة
+    has_tg = bool(TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID)
+    sched.add_job(_safe(lambda: maintenance.catch_up(telegram=has_tg), "catch_up"), "interval",
+                  minutes=30, next_run_time=datetime.now(TZ) + timedelta(minutes=2),
+                  **common, id="catch_up")
 
     # الموقع والنفق الأول — مايستنوش أي حاجة تخص تيليجرام
     if WEB_ENABLED:
@@ -133,14 +168,21 @@ def cmd_run():
                       **common, id="hourly")
         h, m = _hm(PREDICTION_TIME)
         sched.add_job(_safe(report.broadcast_prediction, "prediction"),
-                      CronTrigger(hour=h, minute=m, timezone=TZ), **common, id="predict")
+                      CronTrigger(hour=h, minute=m, timezone=TZ),
+                      **{**common, "misfire_grace_time": 2 * 3600}, id="predict")
+
+        def health_job():
+            report.admin_health()
+            maintenance.mark("health", datetime.now(TZ).strftime("%Y-%m-%d"))
         h, m = _hm(MODEL_REPORT_TIME)
-        sched.add_job(_safe(report.admin_health, "model_health"),  # للأدمن بس
-                      CronTrigger(hour=h, minute=m, timezone=TZ), **common, id="health")
+        sched.add_job(_safe(health_job, "model_health"),  # للأدمن بس
+                      CronTrigger(hour=h, minute=m, timezone=TZ),
+                      **{**common, "misfire_grace_time": 4 * 3600}, id="health")
         for i, t in enumerate(SIGNAL_TIMES.split(",")):
             h, m = _hm(t)
             sched.add_job(_safe(report.broadcast_signal, f"signal_{i}"),
-                          CronTrigger(hour=h, minute=m, timezone=TZ), **common, id=f"signal{i}")
+                          CronTrigger(hour=h, minute=m, timezone=TZ),
+                          **{**common, "misfire_grace_time": 1800}, id=f"signal{i}")
         # ضبط اسم ووصف البوت في الخلفية: لو تيليجرام بطيء مايعطلش التشغيل
         import threading
         from gold import telegram_client as tgc
@@ -154,7 +196,7 @@ def cmd_run():
     # أول قراءة فورًا + تحميل التاريخ لو قاعدة البيانات فاضية
     _safe(scraper.scrape_once, "scrape")()
     if not db.last_daily_date() or len(db.daily_df()) < 120:
-        _safe(scraper.backfill_history, "backfill")()
+        _safe(maintenance.run_backfill, "backfill")()
 
     log.info("المشروع شغال ✅  (سحب كل %d ثانية) — Ctrl+C للإيقاف", SCRAPE_EVERY_SECONDS)
     for j in sched.get_jobs():
@@ -176,6 +218,8 @@ def main():
         "scrape": lambda: print(scraper.scrape_once()),
         "backfill": lambda: scraper.backfill_history(full=True),
         "train": evaluation.retrain_and_evaluate,
+        "catchup": lambda: print(__import__("gold.maintenance", fromlist=["x"]).catch_up(telegram=False)),
+        "repair": cmd_repair,
         "health": report.send_health,
         "web": lambda: __import__("gold.web", fromlist=["serve"]).serve(
             WEB_HOST, WEB_PORT, background=False),

@@ -32,11 +32,15 @@ def _call(method: str, data=None, files=None, timeout=60):
     if not TELEGRAM_BOT_TOKEN:
         raise TelegramError("TELEGRAM_BOT_TOKEN مش متسجل في ملف .env")
     url = API.format(token=TELEGRAM_BOT_TOKEN, method=method)
-    for attempt in range(4):
+    attempts = 3
+    for attempt in range(attempts):
         try:
             for f in (files or {}).values():
                 f.seek(0)
-            r = requests.post(url, data=data, files=files, timeout=timeout)
+            # (مهلة الاتصال، مهلة القراءة): لو النت واقع نعرف في 8 ثواني بدل دقيقة
+            r = requests.post(url, data=data, files=files, timeout=(8, timeout))
+            if r.status_code >= 500:  # Bad Gateway وأمثالها: مشكلة مؤقتة عند تيليجرام
+                raise requests.HTTPError(f"{r.status_code} {r.reason}")
             res = r.json()
             if res.get("ok"):
                 return res["result"]
@@ -45,9 +49,19 @@ def _call(method: str, data=None, files=None, timeout=60):
                 continue
             raise TelegramError(res.get("description", r.text), r.status_code)
         except requests.RequestException as e:
-            log.warning("خطأ شبكة مع تيليجرام (%s) محاولة %d", e, attempt + 1)
-            time.sleep(3 * (attempt + 1))
-    raise TelegramError(f"فشل {method} بعد عدة محاولات")
+            log.warning("تيليجرام %s: %s (محاولة %d/%d)", method, _short(e), attempt + 1, attempts)
+            if attempt < attempts - 1:
+                time.sleep(3 * (attempt + 1))
+    raise TelegramError(f"فشل {method} بعد {attempts} محاولات")
+
+
+def _short(e: Exception) -> str:
+    s = str(e)
+    for key in ("NameResolutionError", "Read timed out", "ConnectTimeout", "Connection aborted",
+                "ConnectionResetError", "Max retries exceeded", "Bad Gateway"):
+        if key in s:
+            return key
+    return s[:100]
 
 
 def send_message(text: str, chat_id: str | None = None):

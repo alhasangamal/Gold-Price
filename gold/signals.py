@@ -24,7 +24,7 @@ from sklearn.metrics import roc_auc_score
 
 from . import db, forecast
 from .config import MODELS_DIR, TZ
-from .features import build_features, prepare_daily
+from .features import MAX_TRAIN_RET, build_features, prepare_daily
 
 log = logging.getLogger(__name__)
 MODEL_PATH = MODELS_DIR / "signal.joblib"
@@ -56,6 +56,7 @@ def _dataset():
     spread = float(((df["sell_24"] - df["buy_24"]) / df["sell_24"]).tail(30).median())
     lp = np.log(df["sell_24"])
     fwd = lp.shift(-1) - lp
+    fwd = fwd.where(fwd.abs() <= MAX_TRAIN_RET)  # استبعاد أيام التعويم من التعلم
     labels = {"up": (fwd > spread).astype(float).where(fwd.notna()),
               "down": (fwd < -spread).astype(float).where(fwd.notna())}
     return df, X, labels, spread

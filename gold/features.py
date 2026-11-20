@@ -27,11 +27,12 @@ def prepare_daily(df: pd.DataFrame) -> pd.DataFrame:
             "ounce_usd", "usd_to_egp"]
     df = df[cols].astype(float)
     df = df.asfreq("D").ffill()
-    # قيم شاذة: قفزة يومية > 15% تعتبر خطأ بيانات
-    r = np.log(df["sell_24"]).diff().abs()
-    bad = r > 0.15
-    if bad.any():
-        df.loc[bad, cols] = np.nan
+    # القيم الشاذة = «سنّة» يوم واحد بترجع تاني (خطأ بيانات).
+    # القفزة اللي بتستمر (زي تعويم الجنيه 2022 و2024) حقيقية ومينفعش تتمسح.
+    r = np.log(df["sell_24"]).diff()
+    spike = (r.abs() > 0.08) & (r.shift(-1).abs() > 0.08) & (np.sign(r) != np.sign(r.shift(-1)))
+    if spike.any():
+        df.loc[spike, cols] = np.nan
         df = df.ffill()
     return df.dropna(subset=["sell_24"])
 
@@ -90,9 +91,15 @@ def build_features(df: pd.DataFrame) -> pd.DataFrame:
     return f.replace([np.inf, -np.inf], np.nan)
 
 
+# أيام تعويم/تغيير طريقة حساب المصدر (زي 6 مارس 2024 +60%) بتفضل في السلسلة،
+# بس مبنعلّمش عليها الموديل: يوم واحد بالحجم ده بيشوّه التعلم ومش قابل للتوقع أصلًا.
+MAX_TRAIN_RET = 0.15
+
+
 def make_targets(df: pd.DataFrame, horizons=(1, 5)) -> pd.DataFrame:
     lp = np.log(df["sell_24"])
     t = pd.DataFrame(index=df.index)
     for h in horizons:
-        t[f"fwd_ret_{h}"] = lp.shift(-h) - lp
+        fwd = lp.shift(-h) - lp
+        t[f"fwd_ret_{h}"] = fwd.where(fwd.abs() <= MAX_TRAIN_RET * max(1, h ** .5))
     return t

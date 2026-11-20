@@ -18,23 +18,39 @@ def _chg(v: float, base: float | None = None, dec: int = 2) -> str:
 
 
 def build_hourly_text(now: datetime | None = None):
+    """يرجّع (النص، قراءات اليوم، وقت المرجع للرسم).
+    تقرير 12 بالليل = ملخص اليوم اللي خلص (قبل كده كان بيقع لأن اليوم الجديد لسه مفيهوش قراءات)."""
     now = now or datetime.now(TZ)
-    today = now.strftime("%Y-%m-%d")
+    day_end = now.hour == 0
+    day = (now - timedelta(days=1)) if day_end else now
+    today = day.strftime("%Y-%m-%d")
     df = db.ticks_for_date(today)
+    if df.empty and not day_end:  # لسه مفيش قراءات النهارده (مثلًا الجهاز لسه صاحي)
+        day_end, day = True, now - timedelta(days=1)
+        today = day.strftime("%Y-%m-%d")
+        df = db.ticks_for_date(today)
     if df.empty:
-        raise RuntimeError("مفيش قراءات النهارده لسه")
+        raise RuntimeError("مفيش قراءات للتقرير")
     last, first = df.iloc[-1], df.iloc[0]
-    prev_hour = df[df["ts"] <= now - timedelta(hours=1)]
+    ref_now = last["ts"].to_pydatetime() if day_end else now
+    prev_hour = df[df["ts"] <= ref_now - timedelta(hours=1)]
     ref_hour = prev_hour.iloc[-1] if not prev_hour.empty else first
 
     daily = db.daily_df()
     yday = daily[daily.index < today]
     yrow = yday.iloc[-1] if not yday.empty else None
 
-    L = [f"✨ <b>{BOT_TITLE}</b> ✨",
-         f"📅 {fmt.date_ar(now)}",
-         f"🕰 الساعة <b>{fmt.t12(now)}</b> بتوقيت القاهرة",
-         LINE]
+    if day_end:
+        head = [f"🌙 <b>ملخص يوم {fmt.date_ar(day)}</b>",
+                f"🕰 آخر سعر اتسجل الساعة <b>{fmt.t12(last['ts'])}</b>"]
+    else:
+        head = [f"📅 {fmt.date_ar(now)}",
+                f"🕰 الساعة <b>{fmt.t12(now)}</b> بتوقيت القاهرة"]
+    L = [f"✨ <b>{BOT_TITLE}</b> ✨", *head]
+    age_min = (now - last["ts"].to_pydatetime()).total_seconds() / 60
+    if not day_end and age_min > 20:
+        L.append(f"⚠️ <i>آخر قراءة من {age_min:.0f} دقيقة (الساعة {fmt.t12(last['ts'])})</i>")
+    L.append(LINE)
     for k in KARATS:
         buy_p, sell_p = last[f"sell_{k}"], last[f"buy_{k}"]
         L += ["",
@@ -71,7 +87,7 @@ def build_hourly_text(now: datetime | None = None):
 
     L += ["", "<i>🛒 شراء = اللي بتدفعه  •  💰 بيع = اللي بتقبضه</i>",
           "<i>📡 المصدر: golden-circle.net</i>"]
-    return "\n".join(L), df
+    return "\n".join(L), df, ref_now
 
 
 
@@ -91,8 +107,8 @@ def _photo(path, cap=""):
 
 def build_hourly(now: datetime | None = None) -> list:
     now = now or datetime.now(TZ)
-    text, df = build_hourly_text(now)
-    return [_text(text), _album(df, now)]
+    text, df, ref_now = build_hourly_text(now)
+    return [_text(text), _album(df, ref_now)]
 
 
 def _album(df, now):

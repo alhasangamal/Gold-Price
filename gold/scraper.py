@@ -32,17 +32,23 @@ KEYS = ["sell_24", "buy_24", "sell_21", "buy_21", "sell_18", "buy_18",
         "sell_14", "buy_14", "pound"]
 
 
-def _get(url, **kw):
+def _get(url, attempts: int = 3, timeout=HTTP_TIMEOUT, **kw):
     last = None
-    for attempt in range(3):
+    for attempt in range(attempts):
         try:
-            r = _session.get(url, timeout=HTTP_TIMEOUT, **kw)
+            r = _session.get(url, timeout=timeout, **kw)
             r.raise_for_status()
             return r
         except requests.RequestException as e:
             last = e
-            time.sleep(2 * (attempt + 1))
+            if attempt < attempts - 1:
+                time.sleep(2 * (attempt + 1))
     raise last
+
+
+# السحب اللحظي بيتكرر كل دقيقة، فلازم يخلص بسرعة حتى لو النت واقع
+# (قبل كده: 3 محاولات × 30 ثانية لكل مصدر = أكتر من دقيقة → السحب اللي بعده كان بيتلغي)
+_LIVE = {"attempts": 2, "timeout": (6, 12)}  # (اتصال، قراءة)
 
 
 def _validate(p: dict) -> dict:
@@ -58,7 +64,7 @@ def _validate(p: dict) -> dict:
 
 
 def fetch_from_api() -> dict:
-    data = _get(CURRENT_API).json()
+    data = _get(CURRENT_API, **_LIVE).json()
     if not data.get("success"):
         raise ValueError(f"API رجّع فشل: {data.get('message')}")
     pr = data["prices"]
@@ -71,7 +77,7 @@ def fetch_from_api() -> dict:
 
 
 def fetch_from_html() -> dict:
-    html = _get(SITE_URL).text
+    html = _get(SITE_URL, **_LIVE).text
     out = {}
     for k in KEYS + ["dollar", "screen", "ounce"]:
         m = re.search(r'\\?"' + k + r'\\?":\s*([0-9.]+)', html)
@@ -87,8 +93,11 @@ def fetch_from_html() -> dict:
 def fetch_current() -> dict:
     try:
         return fetch_from_api()
+    except requests.ConnectionError as e:
+        # النت نفسه واقع (DNS/اتصال) → مفيش فايدة نجرب صفحة HTML على نفس السيرفر
+        raise ConnectionError(f"مفيش اتصال بالموقع: {type(e).__name__}") from None
     except Exception as e:  # noqa: BLE001
-        log.warning("فشل الـ API (%s) - هجرب صفحة HTML", e)
+        log.warning("فشل الـ API (%s) - هجرب صفحة HTML", str(e)[:120])
         return fetch_from_html()
 
 
@@ -118,25 +127,59 @@ def fetch_history(start: date, end: date, chunk_days: int = 31) -> list[dict]:
                 if d and d.get("sell_24"):
                     rows.append(d)
         except Exception as e:  # noqa: BLE001
-            log.warning("فشل تحميل التاريخ %s→%s: %s", cur, stop, e)
+            log.warning("فشل تحميل التاريخ %s→%s: %s", cur, stop, str(e)[:150])
         cur = stop + timedelta(days=1)
         time.sleep(0.5)
     return rows
 
 
+def _ranges(days: list[date], max_len: int = 31) -> list[tuple[date, date]]:
+    """يجمّع الأيام المتتالية في فترات عشان نقلل عدد الطلبات."""
+    out = []
+    for d in sorted(days):
+        if out and (d - out[-1][1]).days == 1 and (d - out[-1][0]).days < max_len:
+            out[-1] = (out[-1][0], d)
+        else:
+            out.append((d, d))
+    return out
+
+
+def days_needing_repair() -> list[date]:
+    """الأيام اللي محتاجة السعر الرسمي: ناقصة من الجدول، أو متسجلة من القراءات اللحظية بس."""
+    today = datetime.now(TZ).date()
+    df = db.daily_df()
+    if df.empty:
+        return []
+    have = {d.date() for d in df.index}
+    start = min(have)
+    full = {start + timedelta(days=i) for i in range((today - start).days)}
+    missing = full - have
+    live_only = {d.date() for d, s in df["source"].items() if s == "live" and d.date() < today}
+    return sorted(missing | live_only)
+
+
 def backfill_history(full: bool = False) -> int:
-    """يحمّل السعر اليومي التاريخي. أول مرة يحمّل من HISTORY_START."""
+    """يحمّل السعر اليومي الرسمي.
+    - أول مرة (أو full): كل التاريخ من HISTORY_START.
+    - غير كده: آخر 7 أيام + أي يوم ناقص أو لسه بسعر لحظي (حتى لو من سنين).
+    """
     today = datetime.now(TZ).date()
     last = db.last_daily_date()
     if full or not last or last < "2023-01-01":
-        start = date.fromisoformat(HISTORY_START)
+        ranges = [(date.fromisoformat(HISTORY_START), today)]
     else:
-        start = date.fromisoformat(last) - timedelta(days=7)
-    rows = fetch_history(start, today)
-    # اليوم الحالي هيفضل يتحدث من القراءات اللحظية
+        recent = [today - timedelta(days=i) for i in range(1, 8)]
+        ranges = _ranges(sorted(set(recent) | set(days_needing_repair())))
+    rows = []
+    for a, b in ranges:
+        rows += fetch_history(a, b)
+    # اليوم الحالي بيفضل يتحدث من القراءات اللحظية
     rows = [r for r in rows if r["date"] != today.isoformat()]
     db.upsert_daily(rows, source="history_api")
-    log.info("تم تحميل %d يوم تاريخي (%s → %s)", len(rows), start, today)
+    still = days_needing_repair()
+    log.info("تم تحميل %d يوم رسمي (%d فترة) | أيام لسه من غير سعر رسمي: %d%s",
+             len(rows), len(ranges), len(still),
+             f" ({', '.join(d.isoformat() for d in still[:5])})" if still else "")
     return len(rows)
 
 
