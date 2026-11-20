@@ -2,7 +2,7 @@
   color-scheme:dark;
   --bg:#070B14; --bg2:#0B1222; --panel:rgba(18,26,42,.66); --panel-solid:#121A2A;
   --line:rgba(255,214,120,.12); --line2:rgba(255,255,255,.06);
-  --ink:#F5EFE2; --muted:#98A2B5; --dim:#6A7488;
+  --ink:#F5EFE2; --muted:#A3ACBD; --dim:#818B9D;
   --g1:#FFF1C2; --g2:#FFD46B; --g3:#E9A93A; --g4:#A86614;
   --up:#2FD27A; --down:#FF5C5C; --flat:#9AA4B2;
   --r:22px; --gut:16px;
@@ -20,7 +20,7 @@
   color-scheme:light;
   --bg:#F6F1E7; --bg2:#FFFFFF; --panel:rgba(255,255,255,.78); --panel-solid:#FFFFFF;
   --line:rgba(168,102,20,.18); --line2:rgba(42,26,4,.08);
-  --ink:#1F1707; --muted:#5E5546; --dim:#8A8070;
+  --ink:#1F1707; --muted:#4F473A; --dim:#6E6455;
   --g1:#B8780F; --g2:#C98A1A; --g3:#A86614; --g4:#7A4A0C;
   --up:#118A4A; --down:#D43B3B; --flat:#6F6A60;
   --soft:rgba(42,26,4,.05); --soft2:rgba(42,26,4,.08); --track:rgba(42,26,4,.08);
@@ -139,7 +139,7 @@ h1{font-family:var(--display);font-weight:700;font-size:clamp(2.6rem,6vw,4.6rem)
 .stage @keyframes flipX{0%{transform:translateX(-50%) rotateY(0)}50%{transform:translateX(-50%) rotateY(90deg) scale(.96)}100%{transform:translateX(-50%) rotateY(0)}}
 .coin-k{position:absolute;top:8%;left:50%;transform:translateX(-50%);font-family:var(--display);font-weight:700;
   font-size:clamp(1.6rem,4vw,2.4rem);color:rgba(80,44,4,.6);text-shadow:0 1px 0 rgba(255,240,190,.6);pointer-events:none}
-.mascot-btn{position:absolute;bottom:4%;left:50%;width:58%;aspect-ratio:400/540;transform:translateX(-50%);
+.mascot-btn{position:absolute;bottom:3%;left:50%;width:64%;aspect-ratio:460/560;transform:translateX(-50%);
   border:0;padding:0;background:none;cursor:pointer;filter:drop-shadow(0 30px 40px rgba(0,0,0,.45));-webkit-tap-highlight-color:transparent}
 .mascot-btn svg{width:100%;height:100%;display:block;overflow:visible}
 .mascot-btn:focus-visible{outline:2px solid var(--g2);outline-offset:6px;border-radius:24px}
@@ -216,14 +216,14 @@ h1{font-family:var(--display);font-weight:700;font-size:clamp(2.6rem,6vw,4.6rem)
 .kbadge{font-family:var(--display);font-weight:700;font-size:1.25rem;display:flex;align-items:center;gap:10px}
 .kbadge .ingot{width:38px;height:24px;clip-path:polygon(18% 0,82% 0,100% 100%,0 100%);
   background:linear-gradient(180deg,var(--g1),var(--g2) 40%,var(--g4));box-shadow:0 6px 18px -6px rgba(233,169,58,.8)}
-.kprice{font-size:2.1rem;font-weight:700;margin:4px 0 0}
+.kprice{font-size:2.1rem;font-weight:700;margin:0}
 .kprice small{font-size:.9rem;color:var(--muted);font-weight:400;margin-inline-start:6px}
 .ksub{display:flex;justify-content:space-between;color:var(--muted);font-size:.9rem;margin:2px 0 10px}
 .kspark{width:100%;height:64px;display:block}
 .krange{position:relative;height:6px;border-radius:6px;background:var(--track);margin:12px 0 6px}
 .krange span{position:absolute;top:50%;width:14px;height:14px;border-radius:50%;transform:translate(50%,-50%);
   background:var(--g2);box-shadow:0 0 0 4px rgba(255,212,107,.2);transition:right 1s var(--ease)}
-.krange-l{display:flex;justify-content:space-between;font-size:.78rem;color:var(--dim)}
+.krange-l{display:flex;justify-content:space-between;font-size:.82rem;color:var(--muted)}
 .minis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:18px}
 .mini{padding:14px 16px;border-radius:16px;background:var(--soft);border:1px solid var(--line2)}
 .mini small{display:block;color:var(--muted);font-size:.85rem}
@@ -389,3 +389,130 @@ html.static *,html.static *::before,html.static *::after{transition:none!importa
 .to-top .arrow{width:22px;height:22px;position:relative;animation:nudge 2.4s ease-in-out infinite}
 @keyframes nudge{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 @media (max-width:560px){.to-top{width:46px;height:46px;bottom:16px;inset-inline-start:14px}}
+
+/* ================= تحسينات UX ================= */
+/* تركيز واضح للكيبورد */
+:focus-visible{outline:2px solid var(--g2);outline-offset:3px;border-radius:10px}
+.skip{position:fixed;top:-60px;inset-inline-start:16px;z-index:200;padding:10px 16px;border-radius:12px;background:var(--panel-solid);
+  color:var(--ink);text-decoration:none;box-shadow:0 0 0 2px var(--g2);transition:top .2s}
+.skip:focus{top:14px}
+
+/* القسم الحالي في الهيدر */
+.links a{position:relative}
+.links a.on{color:var(--ink);background:var(--soft)}
+.links a.on::after{content:"";position:absolute;bottom:3px;left:30%;right:30%;height:2px;border-radius:2px;background:var(--g2)}
+
+/* حالة البيانات القديمة (الجهاز كان نايم أو النت فاصل) */
+.updated.stale{color:#E8A33D;font-weight:600}
+:root[data-theme="light"] .updated.stale{color:#9A5B00}
+.updated.stale b{color:inherit}
+.price-label{margin:0 0 2px;color:var(--muted);font-size:.95rem}
+.price-label .fine{font-size:.8rem}
+
+/* أزرار العيار: الكلمة قبل الرقم */
+.karat-tabs button{gap:8px}
+
+/* سبارك لاين البداية بعنوان */
+.pulse-wrap{max-width:520px;margin-top:16px}
+.pulse-l{display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted)}
+
+.pulse-wrap .pulse{margin-top:4px}
+
+/* كروت العيارات: تسلسل واضح */
+.kbadge span b{font-family:var(--display);margin-inline-start:4px}
+.klabel{color:var(--muted);font-size:.85rem;margin-top:6px}
+.krow{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:8px 0 10px;margin-bottom:6px;
+  border-bottom:1px dashed var(--line2);color:var(--muted);font-size:.9rem}
+.krow b{color:var(--ink);font-size:1rem}
+.chip .cur{font-size:.8em;opacity:.8;margin-inline-start:2px}
+
+/* العوامل: أول 4 والباقي عند الطلب */
+#factorList li.extra{display:none}
+#factorList.all li.extra{display:grid;animation:pop .3s var(--ease)}
+.more-btn{margin-top:14px;width:100%;padding:10px;border-radius:12px;border:1px dashed var(--line);background:transparent;
+  color:var(--g2);font-weight:600;transition:background .2s}
+.more-btn:hover{background:var(--soft)}
+
+/* التوقع: جملة واضحة */
+.fc .pred small{font-size:1rem;color:var(--muted);font-weight:500;margin-inline-start:6px}
+.fc-say{margin:6px 0 0;font-size:.95rem;color:var(--ink)}
+.fc-say b.up{color:var(--up)} .fc-say b.down{color:var(--down)} .fc-say b.flat{color:var(--muted)}
+
+/* ================= شريط تنقل سفلي (موبايل) ================= */
+.tabbar{display:none}
+@media (max-width:1000px){
+  .tabbar{display:flex;position:fixed;bottom:10px;inset-inline:10px;z-index:55;justify-content:space-around;padding:6px 4px;
+    border-radius:20px;background:var(--nav-bg2);backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3);
+    border:1px solid var(--line2);box-shadow:0 12px 30px -10px var(--shadow);padding-bottom:max(6px,env(safe-area-inset-bottom))}
+  .tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:14px;text-decoration:none;
+    color:var(--muted);font-size:.72rem;transition:color .2s,background .2s}
+  .tabbar svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .tabbar a.on{color:var(--g2);background:var(--soft)}
+  body{padding-bottom:84px}
+  .to-top{bottom:88px}
+}
+
+/* ================= لمسة إيد إنسان ================= */
+:root{--hand:"Aref Ruqaa","Reem Kufi",serif;--ink-note:#E9B44C}
+:root[data-theme="light"]{--ink-note:#9A5B00}
+
+/* التحية: ورقة لاصقة متثبتة بشريط */
+.hello.note{position:relative;transform:rotate(-1.4deg);border-radius:4px 14px 6px 12px;padding:14px 18px 12px;
+  background:linear-gradient(180deg,#FFF3C4,#FBE6A2);color:#3A2A08;border:0;
+  box-shadow:0 1px 0 rgba(0,0,0,.05),0 14px 24px -14px rgba(0,0,0,.55);font-size:1rem}
+.hello.note b{color:#7A4A0C}
+.hello.note .tape{position:absolute;top:-10px;left:50%;width:84px;height:22px;transform:translateX(-50%) rotate(3deg);
+  background:rgba(255,255,255,.45);border-left:1px dashed rgba(0,0,0,.08);border-right:1px dashed rgba(0,0,0,.08);
+  box-shadow:0 1px 3px rgba(0,0,0,.12);backdrop-filter:blur(1px)}
+:root[data-theme="light"] .hello.note{background:linear-gradient(180deg,#FFF6D2,#FCE9B0)}
+
+/* خط تحت «الذهب» بيترسم بإيد */
+.hand-u{position:relative;display:inline-block}
+.hand-u svg{position:absolute;left:-4%;right:-4%;bottom:-.12em;width:108%;height:.42em;overflow:visible;pointer-events:none}
+.hand-u path{fill:none;stroke:var(--g2);stroke-width:3.2;stroke-linecap:round;opacity:.85;
+  stroke-dasharray:420;stroke-dashoffset:420;animation:scribble 1.6s .5s cubic-bezier(.6,0,.2,1) forwards}
+@keyframes scribble{to{stroke-dashoffset:0}}
+
+/* أرقام الأقسام: رقم بخط الإيد جوه دايرة مرسومة */
+.kicker{position:relative;display:inline-grid;place-items:center;width:52px;height:52px;margin-bottom:4px;
+  font-family:var(--hand);font-size:1.7rem;color:var(--g2);letter-spacing:0}
+.kicker > span{position:relative;line-height:1;transform:translateY(-2px)}
+.doodle-circle{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.doodle-circle path{fill:none;stroke:var(--g2);stroke-width:2.2;stroke-linecap:round;opacity:.75;
+  stroke-dasharray:190;stroke-dashoffset:190;transition:stroke-dashoffset 1.2s cubic-bezier(.6,0,.2,1) .2s}
+.sec-head.in .doodle-circle path,html.static .doodle-circle path{stroke-dashoffset:0}
+
+/* ملاحظات بخط الرقعة وأسهم مرسومة */
+.sec-head{position:relative}
+.hand-note{position:absolute;top:18px;inset-inline-end:0;display:flex;align-items:flex-end;gap:2px;
+  font-family:var(--hand);font-size:1.35rem;color:var(--ink-note);transform:rotate(-4deg);opacity:0;
+  transition:opacity .6s .6s,transform .6s .6s}
+.hand-note.n2{transform:rotate(3deg)}
+.sec-head.in .hand-note,html.static .hand-note{opacity:.95}
+.doodle-arrow{width:58px;height:34px;overflow:visible;transform:translateY(16px)}
+.doodle-arrow path{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:1000px){.hand-note{position:static;margin-top:10px;font-size:1.15rem}.doodle-arrow{display:none}}
+
+/* ================= حركة الرسومات ================= */
+/* نبضة السعر الحالي */
+.live-dot{opacity:0;animation:fadeIn .4s ease-out forwards}
+.live-dot .ripple{transform-box:fill-box;transform-origin:center;opacity:.45;animation:ripple 2.2s ease-out infinite}
+.live-dot .ripple.r2{animation-delay:1.1s}
+@keyframes ripple{0%{transform:scale(1);opacity:.45}100%{transform:scale(4.2);opacity:0}}
+@keyframes fadeIn{to{opacity:1}}
+
+/* السبارك لاين بيترسم لما الكارت يظهر */
+.kspark [data-f="line"]{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.6s cubic-bezier(.45,.05,.25,1) .25s}
+.kspark [data-f="area"]{opacity:0;transition:opacity .9s .9s}
+.kcard.in .kspark [data-f="line"],html.static .kspark [data-f="line"]{stroke-dashoffset:0}
+.kcard.in .kspark [data-f="area"],html.static .kspark [data-f="area"]{opacity:1}
+
+/* التولتيب بيظهر بنعومة */
+.tip{transition:left .12s ease-out,top .12s ease-out,opacity .15s}
+.tip[hidden]{display:block;opacity:0;visibility:hidden}
+
+@media (prefers-reduced-motion:reduce){
+  .hand-u path,.doodle-circle path{stroke-dashoffset:0;animation:none;transition:none}
+  .kspark [data-f="line"]{stroke-dashoffset:0}.kspark [data-f="area"]{opacity:1}
+  .live-dot .ripple{display:none}
+}

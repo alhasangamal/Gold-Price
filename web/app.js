@@ -28,7 +28,15 @@ const nf = (v, d = 2) => v == null ? "—" : Number(v).toLocaleString("en-US", {
 const sgn = (v, d = 2) => v == null ? "—" : `<bdi dir="ltr">${(v > 0 ? "+" : v < 0 ? "−" : "") + nf(Math.abs(v), d)}</bdi>`;
 const pct = (v, d = 2) => v == null ? "—" : `<bdi dir="ltr">${(v > 0 ? "+" : v < 0 ? "−" : "") + nf(Math.abs(v), d)}%</bdi>`;
 const sgnTxt = (v, d = 2) => v == null ? "—" : "⁦" + (v > 0 ? "+" : v < 0 ? "−" : "") + nf(Math.abs(v), d) + "⁩";
+const sign = v => v > 0 ? "+" : v < 0 ? "−" : "";
+/* شارة التغير: «▼ −23.23 ج (−0.42%) من أول اليوم» — القوسين جوه نفس العزل عشان مايتلخبطوش في RTL */
+const chgHTML = (v, p, label = "") => v == null ? "—" :
+  `${arrow(v)} <bdi dir="ltr">${sign(v)}${nf(Math.abs(v))}</bdi><span class="cur">ج</span>` +
+  (p == null ? "" : ` <small><bdi dir="ltr">(${sign(p)}${nf(Math.abs(p))}%)</bdi>${label ? " " + label : ""}</small>`);
 const dirCls = v => v > 0.0001 ? "up" : v < -0.0001 ? "down" : "";
+const ago = ms => { const m = Math.round(ms / 60e3); if (m < 60) return `${m} دقيقة`;
+  const h = Math.round(m / 60); return h === 1 ? "ساعة" : h === 2 ? "ساعتين" : h < 11 ? `${h} ساعات` : h < 24 ? `${h} ساعة` : `${Math.round(h / 24)} يوم`; };
+const STALE_MS = 10 * 60e3;
 const arrow = v => v > 0.0001 ? "▲" : v < -0.0001 ? "▼" : "■";
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const cssVar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -95,6 +103,7 @@ function odo(el, text) {
 function flash(el, v) {
   if (!v) return; el.classList.remove("flash-up", "flash-down"); void el.offsetWidth;
   el.classList.add(v > 0 ? "flash-up" : "flash-down");
+  if (v > 0 && typeof act === "function") act("cheer", 950); // السعر طلع وإنت فاتح الصفحة → بينط فرحان
 }
 
 /* ---------- الذهب السائل (WebGL) ---------- */
@@ -164,15 +173,19 @@ function renderHero(prevBuy) {
   odo($("#heroPrice"), nf(k.buy));
   if (prevBuy != null) flash($("#heroPrice"), k.buy - prevBuy);
   const cd = $("#chipDay"); cd.className = "chip " + dirCls(k.chg_day);
-  cd.innerHTML = `${arrow(k.chg_day)} ${sgn(k.chg_day)} <small>(${pct(k.chg_day_pct)}) من أول اليوم</small>`;
+  cd.innerHTML = chgHTML(k.chg_day, k.chg_day_pct, "من أول اليوم");
   const cy = $("#chipYday");
   if (k.chg_yday != null) { cy.hidden = false; cy.className = "chip " + dirCls(k.chg_yday);
-    cy.innerHTML = `${arrow(k.chg_yday)} ${sgn(k.chg_yday)} <small>(${pct(k.chg_yday_pct)}) عن امبارح</small>`; }
+    cy.innerHTML = chgHTML(k.chg_yday, k.chg_yday_pct, "عن امبارح"); }
   else cy.hidden = true;
   $("#heroBuy").textContent = nf(k.buy) + " ج";
   $("#heroSell").textContent = nf(k.sell) + " ج";
-  const ts = Date.parse(L.ts);
-  $("#heroUpdated").textContent = t12(ts);
+  const ts = Date.parse(L.ts), age = Date.now() - ts, stale = age > STALE_MS;
+  // صراحة مع الزائر: لو السعر قديم (الجهاز كان نايم أو النت فاصل) نقولها بوضوح
+  $("#updatedLine").classList.toggle("stale", stale);
+  $("#updatedLine").innerHTML = stale
+    ? `⚠️ آخر تحديث من ${ago(age)} (الساعة <b>${t12(ts)}</b>) — بنحاول نجيب السعر الجديد`
+    : `آخر تحديث <b>${t12(ts)}</b> • بيتحدث كل دقيقة`;
   $("#heroDate").textContent = dateAr(ts);
   $("#coinK").textContent = S.karat;
   renderPulse();
@@ -182,10 +195,37 @@ function renderPulse() {
   if (!pts || pts.length < 2) { path.setAttribute("d", ""); return; }
   const vs = pts.map(p => p[1]), mn = Math.min(...vs), mx = Math.max(...vs), sp = mx - mn || 1;
   const t0 = pts[0][0], t1 = pts[pts.length - 1][0], ts = t1 - t0 || 1;
-  const d = pts.map((p, i) => `${i ? "L" : "M"}${((p[0] - t0) / ts * 600).toFixed(1)} ${(52 - (p[1] - mn) / sp * 44).toFixed(1)}`).join("");
+  const d = splitGaps(pts, 6e5).map(s => smoothPath(s.map(p => [(p[0] - t0) / ts * 600, 52 - (p[1] - mn) / sp * 44]))).join("");
   path.setAttribute("d", d);
+  $("#pulseRange").textContent = `من ${t12(t0)} لـ ${t12(t1)}`;
   const len = path.getTotalLength(); path.style.setProperty("--len", len);
   path.style.animation = "none"; void path.getBoundingClientRect(); path.style.animation = "";
+}
+
+/* ---------- منحنى ناعم أمين على الداتا (Monotone cubic — Fritsch–Carlson) ----------
+   بيدّي خط ناعم من غير ما يخترع قمم أو قيعان مش موجودة في الأسعار الحقيقية */
+function smoothPath(xy) {
+  const n = xy.length; if (!n) return ""; const f = v => v.toFixed(1);
+  if (n < 3) return xy.map((p, i) => `${i ? "L" : "M"}${f(p[0])} ${f(p[1])}`).join("");
+  const dx = [], m = [], t = new Array(n);
+  for (let i = 0; i < n - 1; i++) { dx[i] = xy[i + 1][0] - xy[i][0] || 1e-6; m[i] = (xy[i + 1][1] - xy[i][1]) / dx[i]; }
+  t[0] = m[0]; t[n - 1] = m[n - 2];
+  for (let i = 1; i < n - 1; i++) t[i] = m[i - 1] * m[i] <= 0 ? 0 : (m[i - 1] + m[i]) / 2;
+  for (let i = 0; i < n - 1; i++) {
+    if (m[i] === 0) { t[i] = t[i + 1] = 0; continue; }
+    const a = t[i] / m[i], b = t[i + 1] / m[i], s = a * a + b * b;
+    if (s > 9) { const k = 3 / Math.sqrt(s); t[i] = k * a * m[i]; t[i + 1] = k * b * m[i]; }
+  }
+  let d = `M${f(xy[0][0])} ${f(xy[0][1])}`;
+  for (let i = 0; i < n - 1; i++) { const h = dx[i] / 3;
+    d += `C${f(xy[i][0] + h)} ${f(xy[i][1] + t[i] * h)} ${f(xy[i + 1][0] - h)} ${f(xy[i + 1][1] - t[i + 1] * h)} ${f(xy[i + 1][0])} ${f(xy[i + 1][1])}`; }
+  return d;
+}
+/* تقسيم النقط عند الفجوات (الجهاز كان مقفول) — كل جزء بيترسم لوحده */
+function splitGaps(pts, gapMs) {
+  const segs = [[]];
+  pts.forEach((p, i) => { if (i && p[0] - pts[i - 1][0] > gapMs) segs.push([]); segs[segs.length - 1].push(p); });
+  return segs.filter(s => s.length);
 }
 
 /* ---------- كروت العيارات ---------- */
@@ -193,9 +233,12 @@ function sparkPath(pts, w, h, pad = 4) {
   if (!pts || pts.length < 2) return { line: "", area: "" };
   const vs = pts.map(p => p[1]), mn = Math.min(...vs), mx = Math.max(...vs), sp = mx - mn || 1;
   const t0 = pts[0][0], ts = (pts[pts.length - 1][0] - t0) || 1;
-  const xy = pts.map(p => [(p[0] - t0) / ts * w, h - pad - (p[1] - mn) / sp * (h - pad * 2)]);
-  const line = xy.map((q, i) => `${i && pts[i][0] - pts[i - 1][0] < 6e5 ? "L" : "M"}${q[0].toFixed(1)} ${q[1].toFixed(1)}`).join("");
-  return { line, area: `${line}L${w} ${h}L0 ${h}Z` };
+  const X = p => (p[0] - t0) / ts * w, Y = p => h - pad - (p[1] - mn) / sp * (h - pad * 2);
+  const segs = splitGaps(pts, 6e5).map(s => s.map(p => [X(p), Y(p)]));
+  const line = segs.map(smoothPath).join("");
+  const last = segs[segs.length - 1];
+  return { line, area: segs.map(s => `${smoothPath(s)}L${s[s.length - 1][0].toFixed(1)} ${h}L${s[0][0].toFixed(1)} ${h}Z`).join(""),
+           end: last[last.length - 1] };
 }
 function renderCards() {
   const L = S.live; if (!L) return;
@@ -203,12 +246,13 @@ function renderCards() {
   if (!box.children.length) {
     box.innerHTML = KARATS.map(k => `
       <article class="panel kcard reveal" data-k="${k}">
-        <header><span class="kbadge"><span class="ingot"></span>عيار ${k}</span><span class="chip" data-f="chg"></span></header>
+        <header><span class="kbadge"><span class="ingot"></span><span>عيار<b>${k}</b></span></span><span class="chip" data-f="chg"></span></header>
+        <div class="klabel">🛒 سعر الشراء</div>
         <div class="kprice"><span data-f="buy">—</span><small>ج / جرام</small></div>
-        <div class="ksub"><span>🛒 شراء</span><span>💰 بيع: <b data-f="sell">—</b></span></div>
+        <div class="krow"><span>💰 سعر البيع</span><b data-f="sell">—</b></div>
         <svg class="kspark" viewBox="0 0 300 64" preserveAspectRatio="none">
           <defs><linearGradient id="kg${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--g2)" stop-opacity=".35"/><stop offset="1" style="stop-color:var(--g2)" stop-opacity="0"/></linearGradient></defs>
-          <path data-f="area" fill="url(#kg${k})"/><path data-f="line" fill="none" style="stroke:var(--g2)" stroke-width="2" vector-effect="non-scaling-stroke"/>
+          <path data-f="area" fill="url(#kg${k})"/><path data-f="line" pathLength="1" fill="none" style="stroke:var(--g2)" stroke-width="2" vector-effect="non-scaling-stroke"/>
         </svg>
         <div class="krange" dir="ltr"><span data-f="pos"></span></div>
         <div class="krange-l" dir="ltr"><span>أدنى <b data-f="low"></b></span><span>أعلى <b data-f="high"></b></span></div>
@@ -219,7 +263,9 @@ function renderCards() {
     const c = box.querySelector(`[data-k="${k}"]`), d = L.karats[k], f = n => c.querySelector(`[data-f="${n}"]`);
     f("buy").textContent = nf(d.buy); f("sell").textContent = nf(d.sell);
     f("low").textContent = nf(d.low); f("high").textContent = nf(d.high);
-    const ch = f("chg"); ch.className = "chip " + dirCls(d.chg_day); ch.innerHTML = `${arrow(d.chg_day)} ${pct(d.chg_day_pct)}`;
+    // التغير بالجنيه (بيختلف من عيار للتاني) بدل النسبة اللي بتبقى واحدة للكل
+    const ch = f("chg"); ch.className = "chip " + dirCls(d.chg_day); ch.innerHTML = chgHTML(d.chg_day, null);
+    ch.title = `${sign(d.chg_day_pct)}${nf(Math.abs(d.chg_day_pct))}% من أول اليوم`;
     const sp = sparkPath(S.today?.points?.[k], 300, 64); f("line").setAttribute("d", sp.line); f("area").setAttribute("d", sp.area);
     const pos = d.high > d.low ? (d.buy - d.low) / (d.high - d.low) : .5;
     f("pos").style.right = `${(1 - pos) * 100}%`;
@@ -227,7 +273,7 @@ function renderCards() {
   $("#miniPound").textContent = L.pound ? nf(L.pound, 0) + " ج" : "—";
   $("#miniOunce").textContent = L.ounce_usd ? "$" + nf(L.ounce_usd) : "—";
   $("#miniUsd").textContent = L.usd ? nf(L.usd) + " ج" : "—";
-  $("#miniN").textContent = L.n_today.toLocaleString("en-US");
+  $("#mini14").textContent = L.karats["14"] ? nf(L.karats["14"].buy) + " ج" : "—";
 }
 
 /* ---------- الرسم التفاعلي ---------- */
@@ -275,23 +321,38 @@ function renderChart(animate) {
     el("text", { x: m.l - 10, y: Y(v) + 4, "text-anchor": "end" }, ax).textContent = nf(v, 0); });
   // محور الوقت
   const xt = [];
-  if (day) { const H = 3600e3, span = (t1 - t0) / H, every = span > 16 ? 3 : span > 8 ? 2 : 1;
-    for (let t = Math.ceil(t0 / H) * H; t <= t1; t += H) if (cairo(t).h % every === 0) xt.push([t, h12(t)]); }
+  if (day) { const H = 3600e3, span = (t1 - t0) / H;
+    if (span >= 3) { const every = span > 16 ? 3 : span > 8 ? 2 : 1;
+      for (let t = Math.ceil(t0 / H) * H; t <= t1; t += H) if (cairo(t).h % every === 0) xt.push([t, h12(t)]); }
+    else { // أول ساعات اليوم: علامات كل 15 أو 30 دقيقة بدل محور فاضي
+      const step = (span > 1.5 ? 30 : 15) * 60e3;
+      for (let t = Math.ceil(t0 / step) * step; t <= t1; t += step) xt.push([t, t12(t)]); } }
   else { const n = Math.min(6, pts.length); for (let i = 0; i < n; i++) { const p = pts[Math.round(i * (pts.length - 1) / (n - 1))]; xt.push([p[0], shortDate(p[0])]); } }
   xt.forEach(([t, s]) => el("text", { x: X(t), y: Hh - 10, "text-anchor": "middle" }, ax).textContent = s);
 
   // فجوات + المسار
-  const gapMs = day ? 10 * 60e3 : 4 * 86400e3; let segs = [[pts[0]]];
-  for (let i = 1; i < pts.length; i++) { if (pts[i][0] - pts[i - 1][0] > gapMs) { el("path", { class: "gap", d: `M${X(pts[i-1][0])} ${Y(pts[i-1][1])}L${X(pts[i][0])} ${Y(pts[i][1])}` }, svg); segs.push([]); } segs[segs.length - 1].push(pts[i]); }
-  const segD = s => s.map((p, i) => `${i ? "L" : "M"}${X(p[0]).toFixed(1)} ${Y(p[1]).toFixed(1)}`).join("");
-  const all = segD(pts);
-  el("path", { d: `${all}L${X(pts[pts.length - 1][0])} ${Hh - m.b}L${X(t0)} ${Hh - m.b}Z`, fill: "url(#cg)" }, svg);
+  const gapMs = day ? 10 * 60e3 : 4 * 86400e3;
+  const segs = splitGaps(pts, gapMs);
+  segs.forEach((s, i) => { if (i) { const a = segs[i - 1][segs[i - 1].length - 1], b = s[0];
+    el("path", { class: "gap", d: `M${X(a[0])} ${Y(a[1])}L${X(b[0])} ${Y(b[1])}` }, svg); } });
+  const segD = s => smoothPath(s.map(p => [X(p[0]), Y(p[1])]));
+  // ستارة بتكشف المساحة مع رسم الخط (من الشمال لليمين زي الزمن)
+  const DUR = 1700, anim = animate && !RM;
+  const clip = el("clipPath", { id: "reveal" }, defs);
+  const cr = el("rect", { x: 0, y: 0, width: anim ? 0 : W, height: Hh }, clip);
+  const area = el("g", { "clip-path": "url(#reveal)" }, svg);
+  segs.filter(s => s.length > 1).forEach(s => el("path", {
+    d: `${segD(s)}L${X(s[s.length - 1][0]).toFixed(1)} ${Hh - m.b}L${X(s[0][0]).toFixed(1)} ${Hh - m.b}Z`, fill: "url(#cg)" }, area));
   if (day) { const o = pts[0][1]; el("line", { class: "open", x1: m.l, x2: W - m.r, y1: Y(o), y2: Y(o) }, svg);
     el("text", { x: W - m.r, y: Y(o) - 6, "text-anchor": "end", fill: cssVar("--dim"), "font-size": 11 }, svg).textContent = "الافتتاح"; }
-  segs.filter(s => s.length > 1).forEach(s => { const d = segD(s); el("path", { class: "glow", d }, svg);
-    const p = el("path", { class: "line", d }, svg);
-    if (animate && !RM) { const len = p.getTotalLength(); p.style.strokeDasharray = len; p.style.strokeDashoffset = len;
-      p.getBoundingClientRect(); p.style.transition = "stroke-dashoffset 1.6s cubic-bezier(.2,.8,.2,1)"; p.style.strokeDashoffset = 0; } });
+  segs.filter(s => s.length > 1).forEach(s => { const d = segD(s); el("path", { class: "glow", d, "clip-path": "url(#reveal)" }, svg);
+    el("path", { class: "line", d, "clip-path": "url(#reveal)" }, svg); });
+  if (anim) { cr.getBoundingClientRect();
+    cr.animate([{ width: 0 }, { width: W }], { duration: DUR, easing: "cubic-bezier(.45,.05,.25,1)", fill: "forwards" })
+      .onfinish = () => cr.setAttribute("width", W);
+    // أمان: لو المتصفح وقّف الأنيميشن (تاب في الخلفية مثلًا) الرسم يظهر برضه
+    setTimeout(() => { cr.getAnimations?.().forEach(a => a.finish()); cr.setAttribute("width", W); }, DUR + 400);
+    svg.animate([{ opacity: .35 }, { opacity: 1 }], { duration: 350, easing: "ease-out" }); }
 
   // أعلى/أدنى + آخر نقطة
   const hi = pts.reduce((a, b) => b[1] > a[1] ? b : a), lo = pts.reduce((a, b) => b[1] < a[1] ? b : a);
@@ -301,8 +362,11 @@ function renderChart(animate) {
     const xx = clamp(X(p[0]), m.l + 30, W - m.r - 30);
     const tx = el("text", { x: xx, y: Y(p[1]) + dy, "text-anchor": "middle", fill: c }, hl); tx.textContent = nf(p[1]); });
   const lp = pts[pts.length - 1];
-  el("circle", { cx: X(lp[0]), cy: Y(lp[1]), r: 12, fill: cssVar("--g2"), opacity: .18 }, svg);
-  el("circle", { cx: X(lp[0]), cy: Y(lp[1]), r: 5, fill: cssVar("--g2"), stroke: cssVar("--bg"), "stroke-width": 2 }, svg);
+  // نبضة السعر الحالي: دايرة بتتموّج (بتظهر بعد ما الخط يوصل لآخره)
+  const live = el("g", { class: "live-dot", style: `--x:${X(lp[0])}px;--y:${Y(lp[1])}px;${anim ? `animation-delay:${DUR - 150}ms` : ""}` }, svg);
+  el("circle", { class: "ripple", cx: X(lp[0]), cy: Y(lp[1]), r: 6, fill: cssVar("--g2") }, live);
+  el("circle", { class: "ripple r2", cx: X(lp[0]), cy: Y(lp[1]), r: 6, fill: cssVar("--g2") }, live);
+  el("circle", { cx: X(lp[0]), cy: Y(lp[1]), r: 5.5, fill: cssVar("--g2"), stroke: cssVar("--bg"), "stroke-width": 2.5 }, live);
 
   // crosshair
   const cross = el("line", { class: "cross", y1: m.t, y2: Hh - m.b, visibility: "hidden" }, svg);
@@ -324,7 +388,7 @@ function renderChart(animate) {
   const first = pts[0][1], chg = lp[1] - first;
   $("#chartVal").textContent = nf(lp[1]) + " ج";
   const cc = $("#chartChg"); cc.className = "chip " + dirCls(chg);
-  cc.innerHTML = `${arrow(chg)} ${sgn(chg)} (${pct(chg / first * 100)})`;
+  cc.innerHTML = chgHTML(chg, chg / first * 100);
 }
 
 /* ---------- الميزان ---------- */
@@ -363,13 +427,21 @@ function renderSignal(first) {
   swing();
   const mxv = Math.max(...s.factors.map(f => Math.abs(f.value)), 1);
   $("#factorList").innerHTML = s.factors.map((f, i) => `
-    <li><div class="fx-top"><span>${f.label}<button class="fx-info" type="button" aria-expanded="false" aria-controls="fx${i}" aria-label="يعني إيه ${f.label}؟">؟</button></span><span dir="ltr">${f.value > 0 ? "+" : ""}${nf(f.value, 1)}</span></div>
+    <li class="${i >= 4 ? "extra" : ""}"><div class="fx-top"><span>${f.label}<button class="fx-info" type="button" aria-expanded="false" aria-controls="fx${i}" aria-label="يعني إيه ${f.label}؟">؟</button></span><span dir="ltr">${f.value > 0 ? "+" : ""}${nf(f.value, 1)}</span></div>
       <div class="fx-bar"><i class="${f.value >= 0 ? "buy" : "sell"}" style="width:0" data-w="${Math.abs(f.value) / mxv * 50}"></i></div>
       <div class="fx-why">${f.text}</div>
       <div class="fx-explain" id="fx${i}">💡 ${f.explain || ""}${f.tech ? `<small>${f.tech}</small>` : ""}</div></li>`).join("");
   $$("#factorList .fx-info").forEach(b => b.addEventListener("click", () => {
     const box = $("#" + b.getAttribute("aria-controls")), open = !box.classList.contains("open");
     box.classList.toggle("open", open); b.setAttribute("aria-expanded", open); }));
+  // أهم 4 عوامل بس في الأول عشان العين متتعبش، والباقي بزرار
+  const more = $("#factorMore"), list = $("#factorList"), extra = s.factors.length - 4;
+  if (more && extra > 0) {
+    more.hidden = false;
+    const label = () => list.classList.contains("all") ? "اخفي العوامل الإضافية" : `اعرض باقي العوامل (${extra})`;
+    more.textContent = label();
+    more.onclick = () => { list.classList.toggle("all"); more.setAttribute("aria-expanded", list.classList.contains("all")); more.textContent = label(); };
+  }
   requestAnimationFrame(() => setTimeout(() => $$("#factorList i").forEach(i => i.style.width = i.dataset.w + "%"), 60));
   $("#spreadNote").textContent = `💡 فرق البيع والشراء ≈ ${nf(s.spread_pct)}% — أي صفقة لازم تكسب أكتر من كده. • اتحسب الساعة ${s.made_label}`;
 }
@@ -378,11 +450,15 @@ function renderSignal(first) {
 function renderForecast() {
   const f = S.fc; if (!f || f.error) { $("#fcGrid").innerHTML = `<p class="fine">التوقع مش متاح دلوقتي.</p>`; return; }
   $("#fcSub").textContent = `توقع الذكاء الاصطناعي ليوم ${f.target_label}`;
-  $("#fcGrid").innerHTML = KARATS.map(k => { const r = f.karats[k], d = r.pred - r.base;
+  $("#fcGrid").innerHTML = KARATS.map(k => { const r = f.karats[k], d = r.pred - r.base, dp = d / r.base * 100;
     const lo = Math.min(r.lower, r.base), hi = Math.max(r.upper, r.base), sp = hi - lo || 1, P = v => (v - lo) / sp * 100;
+    // جملة بسيطة للزائر بدل رقم لوحده
+    const size = Math.abs(dp) < .15 ? "تقريبًا ثابت" : Math.abs(dp) < .6 ? (d > 0 ? "زيادة بسيطة" : "نزول بسيط") : (d > 0 ? "زيادة ملحوظة" : "نزول ملحوظ");
+    const cls = Math.abs(dp) < .15 ? "flat" : d > 0 ? "up" : "down";
     return `<article class="panel fc reveal">
-      <h3>عيار ${k} <span class="chip ${dirCls(d)}">${arrow(d)} ${sgn(d, 0)} ج</span></h3>
-      <div class="pred">${nf(r.pred, 0)} <small class="fine">ج</small></div>
+      <h3><span>عيار ${k}</span> <span class="chip ${dirCls(d)}">${chgHTML(d, null)}</span></h3>
+      <div class="pred"><bdi dir="ltr">${nf(r.pred, 0)}</bdi><small>جنيه</small></div>
+      <p class="fc-say">متوقع: <b class="${cls}">${size}</b> عن النهارده (${nf(r.base, 0)} ج)</p>
       <div class="therm" dir="ltr">
         <div class="track"></div><div class="band" style="left:${P(r.lower)}%;right:${100 - P(r.upper)}%"></div>
         <div class="mk t" style="left:${P(r.base)}%">النهارده</div>
@@ -404,11 +480,21 @@ async function loadMascot() {
     host.innerHTML = txt; M.svg = host.querySelector("svg");
     M.svg.removeAttribute("width"); M.svg.removeAttribute("height"); M.svg.setAttribute("aria-hidden", "true");
     setMood(); followEyes();
-    host.addEventListener("click", () => { host.classList.remove("hop"); void host.offsetWidth; host.classList.add("hop"); nextTip(); });
+    // أول ما الصفحة تفتح: بيسلّم على الزائر
+    setTimeout(() => act("wave", 1900), 700);
+    let n = 0;
+    host.addEventListener("click", () => { act(n++ % 2 ? "cheer" : "wave", n % 2 ? 1900 : 950); nextTip(); });
   } catch { }
+}
+/* حركة مؤقتة: wave (تلويح) / point (يشاور) / talk (بيتكلم) / cheer (نطة فرحة) */
+function act(name, ms) {
+  if (!M.svg || RM) return;
+  const cls = "act-" + name; M.svg.classList.remove(cls); void M.svg.getBoundingClientRect(); M.svg.classList.add(cls);
+  clearTimeout(M["t_" + name]); M["t_" + name] = setTimeout(() => M.svg.classList.remove(cls), ms);
 }
 function mood() {
   const k = S.live?.karats?.[S.karat]; if (!k) return "calm";
+  if (Date.now() - Date.parse(S.live.ts) > STALE_MS) return "sleep"; // الأسعار متوقفة → نايم
   return k.chg_day_pct > .15 ? "happy" : k.chg_day_pct < -.15 ? "worried" : "calm";
 }
 function setMood() { if (M.svg) M.svg.setAttribute("data-mood", mood()); }
@@ -421,7 +507,12 @@ function followEyes() {
 }
 function buildTips() {
   const L = S.live, k = L?.karats?.[S.karat]; if (!k) return;
-  const ch = k.chg_day, abs = nf(Math.abs(ch), 0);
+  const ch = k.chg_day, abs = nf(Math.abs(ch), 0), age = Date.now() - Date.parse(L.ts);
+  if (age > STALE_MS) { // الشخصية نفسها بتقول للزائر إن السعر مش لحظي دلوقتي
+    M.tips = [`الأسعار متوقفة مؤقتًا ⏸️ آخر سعر وصلني من ${ago(age)}: عيار ${S.karat} بـ ${nf(k.buy, 0)} جنيه`,
+              "أول ما الاتصال يرجع هتلاقي السعر بيتحدث لوحده كل دقيقة 🔄"];
+    return;
+  }
   const first = ch > .5 ? `الدهب طالع النهارده! عيار ${S.karat} زاد ${abs} جنيه من الصبح 🎉`
     : ch < -.5 ? `الدهب نازل ${abs} جنيه من الصبح… 😅 عيار ${S.karat} بقى ${nf(k.buy, 0)}`
     : `السوق هادي النهارده ☕ عيار ${S.karat} ثابت تقريبًا على ${nf(k.buy, 0)} جنيه`;
@@ -437,6 +528,9 @@ function say(text) {
   b.className = "bubble " + (d > .5 ? "up" : d < -.5 ? "down" : "");
   b.style.animation = "none"; void b.offsetWidth; b.style.animation = "";
   $("#bubbleText").textContent = text;
+  // بيحرّك بقه مع كل جملة، وبيشاور لو بيقولك تبص تحت
+  if (mood() !== "sleep") act("talk", 1500);
+  if (/👇|تحت/.test(text)) act("point", 2300);
 }
 function nextTip() { if (!M.tips.length) return; say(M.tips[M.tipI++ % M.tips.length]);
   clearInterval(M.timer); M.timer = setInterval(nextTip, 9000); }
@@ -473,15 +567,46 @@ function segment(sel, attr, cb) { $$(`${sel} button`).forEach(b => b.addEventLis
   $$(`${sel} button`).forEach(x => x.classList.toggle("on", x === b)); cb(b.dataset[attr]); })); }
 
 /* ---------- تحميل البيانات ---------- */
+function setLiveState(stale, ts) {
+  const pill = $("#livePill"); pill.classList.toggle("stale", stale);
+  $("#liveTxt").textContent = stale ? "متوقف" : "مباشر";
+  pill.title = stale && ts ? `آخر تحديث الساعة ${t12(ts)}` : "الأسعار بتتحدث كل دقيقة";
+}
 function applyLive(live, prev) {
-  if (!live || live.error) { $("#livePill").classList.add("stale"); return; }
-  S.live = live; const age = Date.now() - Date.parse(live.ts);
-  $("#livePill").classList.toggle("stale", age > 5 * 60e3);
+  if (!live || live.error) { setLiveState(true); return; }
+  S.live = live; const ts = Date.parse(live.ts);
+  setLiveState(Date.now() - ts > STALE_MS, ts);
   renderHero(prev); renderCards(); renderCalc(); refreshMascot();
 }
 async function loadLive() {
   try { const prev = S.live?.karats?.[S.karat]?.buy; applyLive(await api("/api/live"), prev); }
-  catch { $("#livePill").classList.add("stale"); }
+  catch { setLiveState(true, S.live && Date.parse(S.live.ts)); }
+}
+
+/* ---------- العيار المختار واحد في كل الموقع (ومحفوظ للزيارة الجاية) ---------- */
+function setKarat(k, from) {
+  if (!KARATS.includes(k)) return;
+  const changed = S.karat !== k;
+  S.karat = S.chartK = S.calcK = k;
+  try { localStorage.setItem("karat", k); } catch { }
+  $$(".karat-tabs button").forEach(x => x.setAttribute("aria-selected", x.dataset.k === k));
+  $$("#chartKarat button, #calcKarat button").forEach(x => x.classList.toggle("on", x.dataset.k === k));
+  if (from === "hero" && changed) { const c = $("#coin"); c.classList.remove("flip"); void c.offsetWidth; c.classList.add("flip"); }
+  setTimeout(() => { $("#coinK").textContent = k; }, from === "hero" ? 420 : 0);
+  if (!S.live) return;
+  renderHero(); renderCalc(); renderPulse(); if (chartPts.length || from === "chart") renderChart(from === "chart");
+  setMood(); buildTips(); if (changed) { M.tipI = 0; nextTip(); }
+}
+
+/* ---------- القسم الحالي في الهيدر والشريط السفلي ---------- */
+function initScrollSpy() {
+  const ids = ["prices", "chart", "scale", "tomorrow", "calc"];
+  const update = () => {
+    const y = innerHeight * .35; let cur = "top";
+    for (const id of ids) { const el2 = document.getElementById(id); if (el2 && el2.getBoundingClientRect().top < y) cur = id; }
+    $$(".links a, .tabbar a").forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + cur));
+  };
+  addEventListener("scroll", update, { passive: true }); update();
 }
 async function loadToday() { try { S.today = await api("/api/today"); renderPulse(); renderCards(); if (S.chartR === "day") renderChart(false); } catch { } }
 async function loadModels(first) {
@@ -518,18 +643,22 @@ function init() {
   initTheme(); initToTop();
   $$(".reveal").forEach(reveal); $$(".panel").forEach(spotlight);
   addEventListener("scroll", () => $("#nav").classList.toggle("scrolled", scrollY > 30), { passive: true });
-  const tick = () => { $("#clock").textContent = t12(Date.now()); }; tick(); setInterval(tick, 15e3);
+  const tick = () => {
+    const ts = S.live ? Date.parse(S.live.ts) : null, stale = ts != null && Date.now() - ts > STALE_MS;
+    $("#clock").textContent = t12(stale ? ts : Date.now());
+    if (ts != null) setLiveState(stale, ts);
+  };
+  tick(); setInterval(tick, 15e3);
 
-  $$(".karat-tabs button").forEach(b => b.addEventListener("click", () => {
-    $$(".karat-tabs button").forEach(x => x.setAttribute("aria-selected", x === b)); S.karat = b.dataset.k;
-    const c = $("#coin"); c.classList.remove("flip"); void c.offsetWidth; c.classList.add("flip");
-    setTimeout(() => { $("#coinK").textContent = S.karat; }, 420); renderHero();
-    setMood(); buildTips(); M.tipI = 0; nextTip();
-  }));
-  segment("#chartKarat", "k", k => { S.chartK = k; renderChart(true); });
+  $$(".karat-tabs button").forEach(b => b.addEventListener("click", () => setKarat(b.dataset.k, "hero")));
+  segment("#chartKarat", "k", k => setKarat(k, "chart"));
   segment("#chartRange", "r", r => { S.chartR = r; loadRange(); });
   segment("#calcMode", "m", m => { S.calcMode = m; renderCalc(); });
-  segment("#calcKarat", "k", k => { S.calcK = k; renderCalc(); });
+  segment("#calcKarat", "k", k => setKarat(k, "calc"));
+  try { const saved = localStorage.getItem("karat"); if (saved && saved !== S.karat) setKarat(saved); } catch { }
+  initScrollSpy();
+  // لو الزائر ساب الصفحة مفتوحة والجهاز رجع من النوم، نحدّث فورًا
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) { loadLive(); loadToday(); } });
   const gi = $("#gramsInput"), gr = $("#gramsRange");
   gi.addEventListener("input", () => { gr.value = clamp(+gi.value || 1, 1, 200); renderCalc(); });
   gr.addEventListener("input", () => { gi.value = gr.value; renderCalc(); });

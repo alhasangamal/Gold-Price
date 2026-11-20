@@ -1,158 +1,267 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 540" width="400" height="540" data-mood="happy" class="mascot">
-  <title>الشخصية: صاحب «لحظة بلحظة» ماسك سبيكة ذهب</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 560" width="460" height="560" data-mood="happy" class="mascot">
+  <title>الشخصية: صاحب «لحظة بلحظة» رافع سبيكة ذهب</title>
   <style>
+    /* ===== الحالات ===== */
     .mz-mood{display:none}
-    svg[data-mood="happy"] .mz-happy,svg[data-mood="worried"] .mz-worried,svg[data-mood="calm"] .mz-calm{display:inline}
-    .mz-lid{transform-box:fill-box;transform-origin:center top;transform:scaleY(0);animation:mz-blink 5.5s infinite}
+    svg[data-mood="happy"] .mz-happy,svg[data-mood="worried"] .mz-worried,
+    svg[data-mood="calm"] .mz-calm,svg[data-mood="sleep"] .mz-sleep{display:inline}
+    svg[data-mood="sleep"] .mz-eyes-open{display:none}
+
+    /* ===== أصول الحركة (بإحداثيات الرسمة) ===== */
+    .mz-root{transform-origin:230px 520px}
+    .mz-torso{transform-origin:230px 462px;animation:mz-breathe 4.2s ease-in-out infinite}
+    .mz-head{transform-origin:230px 330px;animation:mz-headbob 5.5s ease-in-out infinite}
+    .mz-arm-free{transform-origin:290px 368px}
+    .mz-arm-bar{transform-origin:164px 368px;animation:mz-barhold 4.2s ease-in-out infinite}
+    .mz-mouth{transform-origin:230px 288px}
+    .mz-lid{transform-box:fill-box;transform-origin:center top;transform:scaleY(0);animation:mz-blink 6s infinite}
+    .mz-lid.l2{animation-delay:.04s}
     .mz-spark{transform-box:fill-box;transform-origin:center;animation:mz-twinkle 2.6s ease-in-out infinite}
     .mz-spark.s2{animation-delay:.9s}.mz-spark.s3{animation-delay:1.7s}
-    .mz-shine{animation:mz-shine 3.8s ease-in-out infinite}
-    .mz-all{animation:mz-bob 3.4s ease-in-out infinite}
-    .mz-sweat{animation:mz-drip 1.8s ease-in infinite}
-    @keyframes mz-blink{0%,93%,100%{transform:scaleY(0)}96%{transform:scaleY(1)}}
-    @keyframes mz-twinkle{0%,100%{opacity:.25;transform:scale(.55) rotate(0)}50%{opacity:1;transform:scale(1) rotate(20deg)}}
-    @keyframes mz-shine{0%{transform:translateX(-190px)}55%,100%{transform:translateX(230px)}}
-    @keyframes mz-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
-    @keyframes mz-drip{0%{transform:translateY(0);opacity:0}20%{opacity:1}100%{transform:translateY(14px);opacity:0}}
-    @media (prefers-reduced-motion:reduce){.mz-lid,.mz-spark,.mz-shine,.mz-all,.mz-sweat{animation:none}}
+    .mz-shine{animation:mz-shine 3.6s ease-in-out infinite}
+    .mz-sweat{animation:mz-drip 1.6s ease-in infinite}
+    svg[data-mood="worried"] .mz-dartwrap{animation:mz-dart 2.2s ease-in-out infinite}
+    .mz-z{opacity:0;animation:mz-zzz 3s ease-out infinite}
+    .mz-z.z2{animation-delay:1s}.mz-z.z3{animation-delay:2s}
+
+    /* ===== كل مود ليه طريقة حركة ===== */
+    svg[data-mood="happy"] .mz-root{animation:mz-hop 2.8s ease-in-out infinite}
+    svg[data-mood="happy"] .mz-arm-bar{animation:mz-cheer 2.8s ease-in-out infinite}
+    svg[data-mood="worried"] .mz-root{animation:mz-tremble .32s linear infinite}
+    svg[data-mood="calm"] .mz-root{animation:mz-sway 6s ease-in-out infinite}
+    svg[data-mood="sleep"] .mz-head{animation:mz-doze 4s ease-in-out infinite}
+    svg[data-mood="sleep"] .mz-arm-bar{animation:mz-sag 4s ease-in-out infinite}
+
+    /* ===== أفعال بيشغّلها الموقع (كلاس مؤقت) ===== */
+    svg.act-wave .mz-arm-free{animation:mz-wave 1.8s ease-in-out}
+    svg.act-point .mz-arm-free{animation:mz-point 2.2s ease-in-out}
+    svg.act-talk .mz-mouth{animation:mz-talk .2s ease-in-out 7}
+    svg.act-cheer .mz-root{animation:mz-bigjump .9s cubic-bezier(.2,.8,.2,1)}
+
+    @keyframes mz-breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.012,.988) translateY(1px)}}
+    @keyframes mz-headbob{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.8deg) translateY(-2px)}}
+    @keyframes mz-barhold{0%,100%{transform:rotate(0)}50%{transform:rotate(-3deg)}}
+    @keyframes mz-blink{0%,92%,100%{transform:scaleY(0)}95%{transform:scaleY(1)}}
+    @keyframes mz-twinkle{0%,100%{opacity:.2;transform:scale(.5) rotate(0)}50%{opacity:1;transform:scale(1) rotate(25deg)}}
+    @keyframes mz-shine{0%{transform:translateX(-130px)}55%,100%{transform:translateX(140px)}}
+    @keyframes mz-drip{0%{transform:translateY(0);opacity:0}20%{opacity:1}100%{transform:translateY(16px);opacity:0}}
+    @keyframes mz-dart{0%,40%,100%{transform:translateX(0)}50%{transform:translateX(-5px)}70%{transform:translateX(5px)}}
+    @keyframes mz-zzz{0%{opacity:0;transform:translate(0,0) scale(.5)}25%{opacity:1}100%{opacity:0;transform:translate(26px,-60px) scale(1.25)}}
+    @keyframes mz-hop{0%,58%,100%{transform:translateY(0)}68%{transform:translateY(-14px) rotate(-1deg)}78%{transform:translateY(0)}86%{transform:translateY(-4px)}}
+    @keyframes mz-cheer{0%,58%,100%{transform:rotate(0)}68%{transform:rotate(-16deg) translateY(-6px)}80%{transform:rotate(-4deg)}}
+    @keyframes mz-tremble{0%,100%{transform:translateX(0)}25%{transform:translateX(-1.4px)}75%{transform:translateX(1.4px)}}
+    @keyframes mz-sway{0%,100%{transform:rotate(-1deg)}50%{transform:rotate(1deg)}}
+    @keyframes mz-doze{0%,100%{transform:rotate(7deg) translateY(5px)}50%{transform:rotate(9deg) translateY(8px)}}
+    @keyframes mz-sag{0%,100%{transform:rotate(18deg)}50%{transform:rotate(21deg)}}
+    @keyframes mz-wave{0%{transform:rotate(0)}18%{transform:rotate(-112deg)}30%{transform:rotate(-92deg)}42%{transform:rotate(-116deg)}54%{transform:rotate(-92deg)}66%{transform:rotate(-110deg)}100%{transform:rotate(0)}}
+    @keyframes mz-point{0%{transform:rotate(0)}22%,78%{transform:rotate(-58deg)}100%{transform:rotate(0)}}
+    @keyframes mz-talk{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.35)}}
+    @keyframes mz-bigjump{0%{transform:translateY(0)}35%{transform:translateY(-34px) rotate(-3deg)}60%{transform:translateY(0) rotate(2deg)}78%{transform:translateY(-8px)}100%{transform:translateY(0)}}
+    @media (prefers-reduced-motion:reduce){*{animation:none!important}}
   </style>
   <defs>
-    <radialGradient id="mzSkin" cx="45%" cy="38%" r="70%">
-      <stop offset="0" stop-color="#E8B48B"/><stop offset=".7" stop-color="#CF946A"/><stop offset="1" stop-color="#B37750"/>
+    <!-- خط حبر بإيد إنسان: اهتزاز خفيف في الحواف -->
+    <filter id="mzInk" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <radialGradient id="mzSkin" cx="42%" cy="34%" r="72%">
+      <stop offset="0" stop-color="#F0C29C"/><stop offset=".62" stop-color="#D79C72"/><stop offset="1" stop-color="#B9784F"/>
     </radialGradient>
     <linearGradient id="mzShirt" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#6A3667"/><stop offset="1" stop-color="#3B1C3D"/>
+      <stop offset="0" stop-color="#6E3A6B"/><stop offset="1" stop-color="#43214A"/>
     </linearGradient>
     <linearGradient id="mzPants" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#F6F1E6"/><stop offset="1" stop-color="#DCD3C2"/>
+      <stop offset="0" stop-color="#FBF7EE"/><stop offset="1" stop-color="#DED5C3"/>
     </linearGradient>
     <linearGradient id="mzTop" x1="0" y1="0" x2=".3" y2="1">
-      <stop offset="0" stop-color="#FFF4C8"/><stop offset=".5" stop-color="#FFD46B"/><stop offset="1" stop-color="#E9A93A"/>
+      <stop offset="0" stop-color="#FFF6D2"/><stop offset=".5" stop-color="#FFD66E"/><stop offset="1" stop-color="#EAAA3C"/>
     </linearGradient>
     <linearGradient id="mzFront" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#F8C455"/><stop offset=".55" stop-color="#DA9526"/><stop offset="1" stop-color="#A86614"/>
+      <stop offset="0" stop-color="#F7C455"/><stop offset=".55" stop-color="#DB9628"/><stop offset="1" stop-color="#A96716"/>
     </linearGradient>
     <linearGradient id="mzShineG" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+      <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
     </linearGradient>
-    <clipPath id="mzBarClip"><polygon points="150,356 250,356 272,378 284,418 116,418 128,378"/></clipPath>
-    <path id="mzStar" d="M0-14 L4-4 L14 0 L4 4 L0 14 L-4 4 L-14 0 L-4-4 Z"/>
+    <path id="mzStar" d="M0-15 C1.5-5 5-1.5 15 0 C5 1.5 1.5 5 0 15 C-1.5 5 -5 1.5 -15 0 C-5-1.5 -1.5-5 0-15Z"/>
+    <clipPath id="mzBarClip"><polygon points="-34,-22 34,-22 50,-6 58,24 -58,24 -50,-6"/></clipPath>
   </defs>
 
-  <ellipse cx="200" cy="522" rx="112" ry="11" fill="#000" opacity=".28"/>
+  <ellipse cx="230" cy="540" rx="118" ry="12" fill="#000" opacity=".26"/>
 
-  <g class="mz-all">
-    <!-- الرجلين والبنطلون الأبيض -->
-    <path d="M146 420 L143 494 Q143 503 154 503 L190 503 L196 432 Z" fill="url(#mzPants)"/>
-    <path d="M254 420 L257 494 Q257 503 246 503 L210 503 L204 432 Z" fill="url(#mzPants)"/>
-    <rect x="140" y="410" width="120" height="34" rx="14" fill="url(#mzPants)"/>
-    <path d="M200 424 L200 500" stroke="#CFC5B2" stroke-width="2"/>
-    <!-- الجزمة -->
-    <ellipse cx="167" cy="508" rx="31" ry="12" fill="#5B3A22"/>
-    <ellipse cx="233" cy="508" rx="31" ry="12" fill="#5B3A22"/>
-    <ellipse cx="160" cy="503" rx="13" ry="4" fill="#8A5E3B" opacity=".7"/>
-    <ellipse cx="226" cy="503" rx="13" ry="4" fill="#8A5E3B" opacity=".7"/>
-
-    <!-- القميص البنفسجي -->
-    <rect x="182" y="292" width="36" height="34" rx="8" fill="#B97C55"/>
-    <path d="M126 332 Q200 300 274 332 L284 428 Q200 448 116 428 Z" fill="url(#mzShirt)"/>
-    <path d="M172 314 L200 344 L228 314 L216 309 L200 330 L184 309 Z" fill="#5A3058"/>
-    <circle cx="200" cy="356" r="3.2" fill="#24102A"/><circle cx="200" cy="434" r="3.2" fill="#24102A"/>
-    <!-- الأكمام -->
-    <path d="M132 336 Q100 362 112 398 Q126 410 144 398 Q142 368 158 350 Z" fill="url(#mzShirt)"/>
-    <path d="M268 336 Q300 362 288 398 Q274 410 256 398 Q258 368 242 350 Z" fill="url(#mzShirt)"/>
-
-    <!-- سبيكة الذهب -->
-    <polygon points="128,378 116,418 106,418 120,378" fill="#9A5E12"/>
-    <polygon points="272,378 284,418 294,418 280,378" fill="#7E4A0C"/>
-    <polygon points="128,378 272,378 284,418 116,418" fill="url(#mzFront)"/>
-    <polygon points="150,356 250,356 272,378 128,378" fill="url(#mzTop)"/>
-    <line x1="128" y1="378" x2="272" y2="378" stroke="#FFF1C2" stroke-width="2.4"/>
-    <polyline points="132,401 168,401 178,390 189,411 201,384 213,401 266,401" fill="none" stroke="#6B3A06" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity=".5"/>
-    <polyline points="132,399 168,399 178,388 189,409 201,382 213,399 266,399" fill="none" stroke="#FFF3CF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-    <circle cx="266" cy="399" r="5" fill="#FFF3CF"/>
-    <g clip-path="url(#mzBarClip)"><g transform="skewX(-20)"><rect class="mz-shine" x="150" y="340" width="34" height="100" fill="url(#mzShineG)"/></g></g>
-    <!-- الإيدين ماسكين السبيكة -->
-    <ellipse cx="120" cy="398" rx="17" ry="19" fill="url(#mzSkin)"/>
-    <ellipse cx="280" cy="398" rx="17" ry="19" fill="url(#mzSkin)"/>
-    <path d="M110 392 Q120 388 128 394 M110 400 Q120 396 128 402" stroke="#A66A44" stroke-width="2" fill="none" opacity=".7"/>
-    <path d="M290 392 Q280 388 272 394 M290 400 Q280 396 272 402" stroke="#A66A44" stroke-width="2" fill="none" opacity=".7"/>
-
-    <!-- الودان -->
-    <circle cx="88" cy="208" r="21" fill="#C98B60"/><circle cx="312" cy="208" r="21" fill="#C98B60"/>
-    <circle cx="90" cy="208" r="10" fill="#A9704B" opacity=".6"/><circle cx="310" cy="208" r="10" fill="#A9704B" opacity=".6"/>
-    <!-- الوش -->
-    <ellipse cx="200" cy="196" rx="115" ry="120" fill="url(#mzSkin)"/>
-
-    <!-- الشعر الكيرلي -->
-    <g fill="#17110F">
-      <path d="M86 196 Q78 70 200 60 Q322 70 314 196 Q306 128 200 118 Q94 128 86 196 Z"/>
-      <circle cx="92" cy="156" r="24"/><circle cx="106" cy="118" r="27"/><circle cx="136" cy="88" r="29"/>
-      <circle cx="172" cy="70" r="29"/><circle cx="210" cy="66" r="29"/><circle cx="246" cy="74" r="29"/>
-      <circle cx="279" cy="96" r="28"/><circle cx="300" cy="126" r="26"/><circle cx="310" cy="160" r="22"/>
-      <circle cx="128" cy="124" r="23"/><circle cx="163" cy="104" r="25"/><circle cx="200" cy="98" r="25"/>
-      <circle cx="237" cy="104" r="25"/><circle cx="270" cy="124" r="23"/>
-      <rect x="88" y="168" width="18" height="70" rx="8"/><rect x="294" y="168" width="18" height="70" rx="8"/>
-    </g>
-    <g fill="none" stroke="#3B2C27" stroke-width="3" stroke-linecap="round" opacity=".9">
-      <path d="M120 100 q10 -8 20 0"/><path d="M160 76 q10 -8 20 0"/><path d="M204 72 q10 -8 20 0"/>
-      <path d="M244 82 q10 -8 20 0"/><path d="M276 104 q8 -6 16 2"/><path d="M100 136 q8 -6 16 2"/>
-      <path d="M150 112 q8 -6 16 0"/><path d="M228 112 q8 -6 16 0"/>
+  <g class="mz-root" filter="url(#mzInk)">
+    <!-- ===== الرجلين ===== -->
+    <g class="mz-legs" stroke="#3A2A1E" stroke-width="3" stroke-linejoin="round">
+      <path d="M172 452 L169 516 Q169 524 179 524 L214 524 L219 462 Z" fill="url(#mzPants)"/>
+      <path d="M288 452 L291 516 Q291 524 281 524 L246 524 L241 462 Z" fill="url(#mzPants)"/>
+      <path d="M160 528 Q160 514 180 513 L214 513 Q222 516 220 528 Q218 538 196 538 L172 538 Q160 537 160 528Z" fill="#5E3B22"/>
+      <path d="M300 528 Q300 514 280 513 L246 513 Q238 516 240 528 Q242 538 264 538 L288 538 Q300 537 300 528Z" fill="#5E3B22"/>
+      <path d="M172 519 Q190 515 206 519 M254 519 Q270 515 288 519" stroke="#8F6040" stroke-width="2.5" fill="none" stroke-linecap="round"/>
     </g>
 
-    <!-- الدقن والشنب -->
-    <path d="M92 206 Q92 292 150 324 Q200 348 250 324 Q308 292 308 206 Q300 256 268 270 Q235 262 200 262 Q165 262 132 270 Q100 256 92 206 Z" fill="#1C1411" opacity=".93"/>
-    <path d="M158 264 Q180 248 200 257 Q220 248 242 264 Q221 270 200 265 Q179 270 158 264 Z" fill="#14100E"/>
+    <g class="mz-torso">
+      <!-- ===== القميص ===== -->
+      <g stroke="#3A2A1E" stroke-width="3" stroke-linejoin="round">
+        <rect x="211" y="312" width="38" height="40" rx="10" fill="#BE7F57"/>
+        <path d="M168 354 Q230 330 292 354 Q314 362 318 384 L322 456 Q230 474 138 456 L142 384 Q146 362 168 354 Z" fill="url(#mzShirt)"/>
+        <path d="M300 358 Q314 364 318 384 L322 456 Q302 460 284 462 L290 384 Z" fill="#2A1230" opacity=".35" stroke="none"/>
+        <path d="M216 338 L230 360 L244 338 Z" fill="#BE7F57"/>
+        <path d="M204 336 L230 372 L256 336 L244 330 L230 352 L216 330 Z" fill="#7C4578"/>
+        <path d="M252 388 h28 v22 q-14 6 -28 0 z" fill="none" stroke="#2D1532" stroke-width="2.5"/>
+      </g>
+      <g fill="#2A1230"><circle cx="230" cy="392" r="3.6"/><circle cx="230" cy="416" r="3.6"/><circle cx="230" cy="440" r="3.6"/></g>
+      <path d="M190 400 q8 10 2 22 M270 428 q-6 8 -2 16" stroke="#2D1532" stroke-width="2" fill="none" stroke-linecap="round" opacity=".6"/>
 
-    <!-- خدود -->
-    <g class="mz-mood mz-happy"><ellipse cx="138" cy="238" rx="17" ry="9" fill="#E8846B" opacity=".35"/><ellipse cx="262" cy="238" rx="17" ry="9" fill="#E8846B" opacity=".35"/></g>
+      <!-- ===== الدراع اللي رافعة السبيكة ===== -->
+      <g class="mz-arm-bar">
+        <path d="M168 368 L124 410 L104 352" fill="none" stroke="#3A2A1E" stroke-width="37" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M168 368 L124 410 L104 352" fill="none" stroke="url(#mzShirt)" stroke-width="31" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M94 364 L116 358" stroke="#5A2F57" stroke-width="5" stroke-linecap="round"/>
+        <!-- السبيكة -->
+        <g transform="translate(96 302) rotate(-14)">
+          <g stroke="#5E3A0E" stroke-width="3" stroke-linejoin="round">
+            <polygon points="-58,24 -66,24 -54,-6 -50,-6" fill="#9A5E12"/>
+            <polygon points="58,24 66,24 54,-6 50,-6" fill="#7E4A0C"/>
+            <polygon points="-50,-6 50,-6 58,24 -58,24" fill="url(#mzFront)"/>
+            <polygon points="-34,-22 34,-22 50,-6 -50,-6" fill="url(#mzTop)"/>
+          </g>
+          <line x1="-50" y1="-6" x2="50" y2="-6" stroke="#FFF1C2" stroke-width="2"/>
+          <polyline points="-46,10 -18,10 -10,1 -2,18 7,-3 15,10 44,10" fill="none" stroke="#6B3A06" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" opacity=".45"/>
+          <polyline points="-46,8 -18,8 -10,-1 -2,16 7,-5 15,8 44,8" fill="none" stroke="#FFF3CF" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="44" cy="8" r="4.5" fill="#FFF3CF"/>
+          <g clip-path="url(#mzBarClip)"><rect class="mz-shine" x="-20" y="-30" width="22" height="70" fill="url(#mzShineG)" transform="skewX(-18)"/></g>
+        </g>
+        <!-- إيد ماسكة السبيكة من تحت -->
+        <g stroke="#3A2A1E" stroke-width="3">
+          <ellipse cx="102" cy="336" rx="18" ry="16" fill="url(#mzSkin)"/>
+          <path d="M88 330 q14 -6 28 0" fill="none" stroke="#A86D47" stroke-width="2"/>
+        </g>
+      </g>
 
-    <!-- المناخير -->
-    <path d="M194 222 Q186 244 200 248 Q214 244 206 222" fill="#B4744E" opacity=".65"/>
+      <!-- ===== الراس ===== -->
+      <g class="mz-head">
+        <g stroke="#3A2A1E" stroke-width="3">
+          <circle cx="120" cy="218" r="21" fill="#CF9066"/><circle cx="340" cy="218" r="21" fill="#CF9066"/>
+        </g>
+        <path d="M114 210 q8 8 2 18 M346 210 q-8 8 -2 18" stroke="#A3683F" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <ellipse cx="230" cy="206" rx="112" ry="118" fill="url(#mzSkin)" stroke="#3A2A1E" stroke-width="3"/>
+        <!-- ضل الخد -->
+        <path d="M128 230 Q138 290 196 316 Q140 300 124 246 Z" fill="#A9683F" opacity=".25"/>
 
-    <!-- العينين -->
-    <ellipse cx="158" cy="196" rx="26" ry="28" fill="#fff"/>
-    <ellipse cx="242" cy="196" rx="26" ry="28" fill="#fff"/>
-    <g class="mz-pupils">
-      <circle cx="161" cy="199" r="15" fill="#3A2416"/><circle cx="161" cy="199" r="8" fill="#0B0705"/><circle cx="167" cy="192" r="5" fill="#fff"/>
-      <circle cx="239" cy="199" r="15" fill="#3A2416"/><circle cx="239" cy="199" r="8" fill="#0B0705"/><circle cx="245" cy="192" r="5" fill="#fff"/>
-    </g>
-    <ellipse class="mz-lid" cx="158" cy="196" rx="27" ry="29" fill="#D9A07A"/>
-    <ellipse class="mz-lid" cx="242" cy="196" rx="27" ry="29" fill="#D9A07A"/>
+        <!-- شعر كيرلي متكتّل -->
+        <g fill="#1B1210" stroke="#0E0907" stroke-width="2.5">
+          <path d="M116 204 Q104 72 230 60 Q356 72 344 204 Q334 132 230 122 Q126 132 116 204 Z"/>
+          <circle cx="122" cy="162" r="25"/><circle cx="134" cy="122" r="28"/><circle cx="164" cy="92" r="30"/>
+          <circle cx="200" cy="72" r="30"/><circle cx="238" cy="66" r="30"/><circle cx="274" cy="76" r="30"/>
+          <circle cx="306" cy="98" r="29"/><circle cx="330" cy="130" r="27"/><circle cx="340" cy="166" r="23"/>
+          <circle cx="156" cy="128" r="24"/><circle cx="192" cy="106" r="26"/><circle cx="230" cy="100" r="26"/>
+          <circle cx="268" cy="106" r="26"/><circle cx="302" cy="128" r="24"/>
+          <rect x="116" y="172" width="18" height="70" rx="8"/><rect x="326" y="172" width="18" height="70" rx="8"/>
+        </g>
+        <!-- لفّات الشعر بخط إيد -->
+        <g fill="none" stroke="#4A3730" stroke-width="2.6" stroke-linecap="round">
+          <path d="M150 102 q6 -10 14 -4 q5 6 -2 10"/><path d="M190 80 q7 -10 15 -3 q4 7 -3 10"/>
+          <path d="M230 74 q7 -10 15 -3 q4 7 -3 10"/><path d="M268 84 q7 -9 14 -2 q3 7 -4 9"/>
+          <path d="M300 108 q6 -8 13 -1 q2 6 -4 8"/><path d="M126 138 q6 -8 13 -1 q2 6 -4 8"/>
+          <path d="M178 118 q6 -8 12 -1"/><path d="M220 112 q6 -8 12 -1"/><path d="M258 116 q6 -8 12 -1"/>
+          <path d="M318 146 q5 -6 10 0"/><path d="M128 178 q5 -6 10 0"/>
+        </g>
 
-    <!-- النضارة -->
-    <g fill="none" stroke="#0E0B0A" stroke-linecap="round">
-      <rect x="116" y="158" width="84" height="76" rx="22" stroke-width="9" fill="#fff" fill-opacity=".05"/>
-      <rect x="200" y="158" width="84" height="76" rx="22" stroke-width="9" fill="#fff" fill-opacity=".05"/>
-      <path d="M196 190 Q200 183 204 190" stroke-width="7"/>
-      <path d="M116 184 L90 178 M284 184 L310 178" stroke-width="7"/>
-    </g>
-    <path d="M128 176 L144 166 M130 190 L156 170" stroke="#fff" stroke-width="4" opacity=".35" stroke-linecap="round"/>
-    <path d="M212 176 L228 166 M214 190 L240 170" stroke="#fff" stroke-width="4" opacity=".35" stroke-linecap="round"/>
+        <!-- الدقن بملمس -->
+        <path d="M118 212 Q118 300 178 332 Q230 356 282 332 Q342 300 342 212 Q332 262 298 276 Q264 268 230 268 Q196 268 162 276 Q128 262 118 212 Z" fill="#20160F" opacity=".94" stroke="#0E0907" stroke-width="2.5"/>
+        <g stroke="#3D2C22" stroke-width="2" stroke-linecap="round" opacity=".9">
+          <path d="M140 262 l4 8 M152 286 l3 9 M168 304 l3 8 M188 318 l2 8 M212 326 l1 8 M248 326 l-1 8 M272 318 l-2 8 M292 304 l-3 8 M308 286 l-3 9 M320 262 l-4 8"/>
+          <path d="M134 238 l3 7 M326 238 l-3 7 M160 292 l2 6 M300 292 l-2 6"/>
+        </g>
+        <path d="M184 270 Q207 252 230 263 Q253 252 276 270 Q253 278 230 272 Q207 278 184 270 Z" fill="#150E0B" stroke="#0E0907" stroke-width="2"/>
 
-    <!-- الحواجب + البق حسب المود -->
-    <g class="mz-mood mz-happy">
-      <path d="M126 148 Q158 128 192 144 M208 144 Q242 128 274 148" stroke="#17110F" stroke-width="11" fill="none" stroke-linecap="round"/>
-      <path d="M163 276 Q200 318 237 276 Q200 285 163 276 Z" fill="#5B1F1A"/>
-      <path d="M168 278 Q200 287 232 278 L229 285 Q200 292 171 285 Z" fill="#fff"/>
-      <ellipse cx="200" cy="300" rx="15" ry="6" fill="#D9625A"/>
-    </g>
-    <g class="mz-mood mz-calm">
-      <path d="M128 148 Q160 138 192 146 M208 146 Q240 138 272 148" stroke="#17110F" stroke-width="11" fill="none" stroke-linecap="round"/>
-      <path d="M172 281 Q200 302 228 281" stroke="#C9655A" stroke-width="7" fill="none" stroke-linecap="round"/>
-    </g>
-    <g class="mz-mood mz-worried">
-      <path d="M128 148 Q156 142 188 126 M212 126 Q244 142 272 148" stroke="#17110F" stroke-width="11" fill="none" stroke-linecap="round"/>
-      <ellipse cx="200" cy="291" rx="27" ry="19" fill="#4A1714"/>
-      <path d="M177 281 Q200 274 223 281 L221 288 Q200 284 179 288 Z" fill="#fff"/>
-      <ellipse cx="200" cy="303" rx="12" ry="5" fill="#C9564F"/>
-      <g class="mz-sweat"><path d="M302 132 Q315 154 302 162 Q289 154 302 132 Z" fill="#8CCBFF"/><path d="M299 142 Q296 150 300 154" stroke="#fff" stroke-width="2" fill="none" opacity=".7"/></g>
-      <path d="M322 168 Q329 180 322 185 Q315 180 322 168 Z" fill="#8CCBFF" opacity=".8"/>
+        <!-- خدود -->
+        <g class="mz-mood mz-happy"><ellipse cx="164" cy="246" rx="18" ry="9" fill="#EF8A6E" opacity=".38"/><ellipse cx="296" cy="246" rx="18" ry="9" fill="#EF8A6E" opacity=".38"/></g>
+
+        <!-- المناخير -->
+        <path d="M223 226 Q214 250 230 255 Q246 250 237 226" fill="#B4744E" opacity=".55"/>
+        <path d="M222 250 q8 5 16 0" stroke="#8E5534" stroke-width="2" fill="none" stroke-linecap="round"/>
+
+        <!-- العينين -->
+        <g class="mz-eyes-open">
+          <ellipse cx="186" cy="204" rx="26" ry="28" fill="#FFFDF7" stroke="#3A2A1E" stroke-width="2"/>
+          <ellipse cx="274" cy="204" rx="26" ry="28" fill="#FFFDF7" stroke="#3A2A1E" stroke-width="2"/>
+          <g class="mz-dartwrap"><g class="mz-pupils">
+            <circle cx="189" cy="208" r="15" fill="#5A3519"/><circle cx="189" cy="208" r="15" fill="none" stroke="#2C170A" stroke-width="2.5"/>
+            <circle cx="189" cy="208" r="7.5" fill="#0B0705"/><circle cx="195" cy="201" r="5.2" fill="#fff"/><circle cx="184" cy="214" r="2.2" fill="#fff" opacity=".8"/>
+            <circle cx="271" cy="208" r="15" fill="#5A3519"/><circle cx="271" cy="208" r="15" fill="none" stroke="#2C170A" stroke-width="2.5"/>
+            <circle cx="271" cy="208" r="7.5" fill="#0B0705"/><circle cx="277" cy="201" r="5.2" fill="#fff"/><circle cx="266" cy="214" r="2.2" fill="#fff" opacity=".8"/>
+          </g></g>
+          <ellipse class="mz-lid" cx="186" cy="204" rx="27" ry="29" fill="#DCA27A"/>
+          <ellipse class="mz-lid l2" cx="274" cy="204" rx="27" ry="29" fill="#DCA27A"/>
+        </g>
+        <!-- عينين نايمة -->
+        <g class="mz-mood mz-sleep" fill="none" stroke="#2C170A" stroke-width="4.5" stroke-linecap="round">
+          <path d="M166 210 Q186 222 206 210"/><path d="M254 210 Q274 222 294 210"/>
+        </g>
+
+        <!-- النضارة -->
+        <g fill="none" stroke="#14100D" stroke-linecap="round">
+          <rect x="144" y="166" width="84" height="76" rx="22" stroke-width="9" fill="#fff" fill-opacity=".06"/>
+          <rect x="232" y="166" width="84" height="76" rx="22" stroke-width="9" fill="#fff" fill-opacity=".06"/>
+          <path d="M226 198 Q230 190 234 198" stroke-width="7"/>
+          <path d="M144 190 L118 184 M316 190 L342 184" stroke-width="7"/>
+        </g>
+        <path d="M156 186 L172 174 M158 200 L184 178" stroke="#fff" stroke-width="4" opacity=".4" stroke-linecap="round"/>
+        <path d="M244 186 L260 174 M246 200 L272 178" stroke="#fff" stroke-width="4" opacity=".4" stroke-linecap="round"/>
+
+        <!-- الحواجب والبق لكل مود -->
+        <g class="mz-mood mz-happy">
+          <path d="M152 152 Q186 128 220 146 M240 146 Q274 128 308 152" stroke="#17100D" stroke-width="12" fill="none" stroke-linecap="round"/>
+          <g class="mz-mouth">
+            <path d="M190 282 Q230 330 270 282 Q230 292 190 282 Z" fill="#5B1F1A" stroke="#2A0E0B" stroke-width="2.5"/>
+            <path d="M196 284 Q230 294 264 284 L261 291 Q230 299 199 291 Z" fill="#fff"/>
+            <ellipse cx="230" cy="307" rx="16" ry="6.5" fill="#E06A5F"/>
+          </g>
+        </g>
+        <g class="mz-mood mz-calm">
+          <path d="M154 150 Q188 138 220 146 M240 146 Q272 138 306 150" stroke="#17100D" stroke-width="12" fill="none" stroke-linecap="round"/>
+          <g class="mz-mouth"><path d="M200 286 Q230 306 260 286" stroke="#D2685C" stroke-width="7" fill="none" stroke-linecap="round"/></g>
+        </g>
+        <g class="mz-mood mz-worried">
+          <path d="M154 152 Q184 144 216 128 M244 128 Q276 144 306 152" stroke="#17100D" stroke-width="12" fill="none" stroke-linecap="round"/>
+          <g class="mz-mouth">
+            <ellipse cx="230" cy="294" rx="27" ry="19" fill="#4A1714" stroke="#2A0E0B" stroke-width="2.5"/>
+            <path d="M207 284 Q230 277 253 284 L251 291 Q230 287 209 291 Z" fill="#fff"/>
+            <ellipse cx="230" cy="306" rx="12" ry="5" fill="#C9564F"/>
+          </g>
+          <g class="mz-sweat"><path d="M334 140 Q348 164 334 172 Q320 164 334 140 Z" fill="#8CCBFF" stroke="#4E8FC4" stroke-width="2"/><path d="M330 152 Q327 160 331 164" stroke="#fff" stroke-width="2" fill="none"/></g>
+          <path d="M356 178 Q363 191 356 196 Q349 191 356 178 Z" fill="#8CCBFF" stroke="#4E8FC4" stroke-width="1.5" opacity=".85"/>
+        </g>
+        <g class="mz-mood mz-sleep">
+          <path d="M156 154 Q188 148 220 152 M240 152 Q272 148 304 154" stroke="#17100D" stroke-width="11" fill="none" stroke-linecap="round"/>
+          <g class="mz-mouth"><ellipse cx="230" cy="292" rx="10" ry="8" fill="#4A1714" stroke="#2A0E0B" stroke-width="2"/></g>
+        </g>
+      </g>
+      <!-- ===== الدراع الحرة (بتلوّح وبتشاور) — فوق كل حاجة ===== -->
+      <g class="mz-arm-free">
+        <path d="M290 368 Q320 392 322 428" fill="none" stroke="#3A2A1E" stroke-width="37" stroke-linecap="round"/>
+        <path d="M290 368 Q320 392 322 428" fill="none" stroke="url(#mzShirt)" stroke-width="31" stroke-linecap="round"/>
+        <path d="M311 420 L333 424" stroke="#5A2F57" stroke-width="5" stroke-linecap="round"/>
+        <g stroke="#3A2A1E" stroke-width="3">
+          <ellipse cx="323" cy="446" rx="17" ry="19" fill="url(#mzSkin)"/>
+          <ellipse cx="308" cy="440" rx="7" ry="10" fill="#D49A70" transform="rotate(-25 308 440)"/>
+        </g>
+        <path d="M316 452 Q323 458 331 452" stroke="#A86D47" stroke-width="2" fill="none" stroke-linecap="round"/>
+      </g>
+
     </g>
   </g>
 
+  <!-- Zzz لما الأسعار متوقفة -->
+  <g class="mz-mood mz-sleep" font-family="Segoe UI, Tahoma, sans-serif" font-weight="800" fill="#9FB6E8">
+    <text class="mz-z" x="330" y="96" font-size="28">z</text>
+    <text class="mz-z z2" x="348" y="76" font-size="34">z</text>
+    <text class="mz-z z3" x="370" y="54" font-size="40">Z</text>
+  </g>
+
   <!-- لمعة حوالين الدهب -->
-  <g transform="translate(84 344)"><use href="#mzStar" class="mz-spark" fill="#FFE7A3"/></g>
-  <g transform="translate(318 336) scale(.8)"><use href="#mzStar" class="mz-spark s2" fill="#FFF6D8"/></g>
-  <g transform="translate(306 448) scale(.6)"><use href="#mzStar" class="mz-spark s3" fill="#FFD46B"/></g>
+  <g transform="translate(40 250)"><use href="#mzStar" class="mz-spark" fill="#FFE7A3"/></g>
+  <g transform="translate(150 260) scale(.75)"><use href="#mzStar" class="mz-spark s2" fill="#FFF6D8"/></g>
+  <g transform="translate(372 300) scale(.6)"><use href="#mzStar" class="mz-spark s3" fill="#FFD46B"/></g>
 </svg>
