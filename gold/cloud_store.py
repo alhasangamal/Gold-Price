@@ -109,7 +109,7 @@ def _upload(name: str, data: bytes) -> None:
     rel = _release()
     url = rel["upload_url"].split("{")[0]
     r = _req("POST", url, params={"name": name}, data=data,
-             headers={"Content-Type": "application/gzip"}, timeout=(10, 300))
+             headers={"Content-Type": "application/gzip"}, timeout=(90, 300))  # الكتابة بتستخدم مهلة الاتصال
     if r.status_code >= 300:
         raise RuntimeError(f"رفع {name} فشل: {r.status_code} {r.text[:200]}")
 
