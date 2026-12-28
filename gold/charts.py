@@ -19,7 +19,8 @@ from matplotlib.ticker import FuncFormatter, MaxNLocator  # noqa: E402
 from . import fmt  # noqa: E402
 from .config import BOT_TITLE, CHARTS_DIR, TZ  # noqa: E402
 
-_AR_FONTS = ["Segoe UI", "Tahoma", "Arial", "DejaVu Sans"]
+# ويندوز: Segoe UI / Tahoma — لينكس (السيرفر): Noto Arabic (بيتسطّب من deploy/setup.sh)
+_AR_FONTS = ["Segoe UI", "Tahoma", "Noto Sans Arabic", "Noto Naskh Arabic", "Arial", "DejaVu Sans"]
 _available = {f.name for f in font_manager.fontManager.ttflist}
 FONT = next((f for f in _AR_FONTS if f in _available), "DejaVu Sans")
 plt.rcParams["font.family"] = FONT

@@ -11,13 +11,15 @@
   python main.py signal       إرسال تحليل البيع/الشراء الآن
   python main.py chatid       معرفة الـ chat id بتاعك (ابعت أي رسالة للبوت الأول)
   python main.py export       تصدير كل البيانات CSV
+  python main.py cloud-backup رفع نسخة من الداتا والموديلات لريبو GitHub الخاص (DATA_REPO)
 """
 import logging
 import sys
 from logging.handlers import RotatingFileHandler
 
 from gold import db
-from gold.config import (BOT_TITLE, DATA_DIR, LOGS_DIR, HOURLY_REPORT_MINUTE,
+from gold.config import (BOT_TITLE, CLOUD_BACKUP_MINUTES, DATA_DIR, KEEPALIVE_MINUTES,
+                         PUBLIC_URL, LOGS_DIR, HOURLY_REPORT_MINUTE,
                          MODEL_REPORT_TIME, PREDICTION_TIME, REPORT_HOURS, RETRAIN_TIME,
                          SCRAPE_EVERY_SECONDS, SIGNAL_TIMES, TELEGRAM_BOT_TOKEN,
                          TELEGRAM_CHAT_ID, TUNNEL_ENABLED, TZ, WEB_ENABLED, WEB_HOST,
@@ -153,6 +155,27 @@ def cmd_run():
                   minutes=30, next_run_time=datetime.now(TZ) + timedelta(minutes=2),
                   **common, id="catch_up")
 
+    # حفظ الداتا في GitHub (سيرفر هارده بيتمسح) + نسخة أخيرة لما السيرفر يقفل
+    from gold import cloud_store
+    if CLOUD_BACKUP_MINUTES and cloud_store.enabled():
+        sched.add_job(_safe(cloud_store.backup, "cloud_backup"), "interval",
+                      minutes=CLOUD_BACKUP_MINUTES, **common, id="cloud_backup")
+        import signal
+
+        def _on_term(signum, frame):  # الحفظ نفسه بيحصل في except تحت
+            log.info("السيرفر بيقفل — بحفظ آخر نسخة من الداتا…")
+            raise SystemExit(0)
+        signal.signal(signal.SIGTERM, _on_term)
+
+    # Render المجاني بينام بعد 15 دقيقة من غير زيارات — نزور نفسنا
+    if KEEPALIVE_MINUTES and PUBLIC_URL:
+        import requests
+
+        def _ping():
+            requests.get(f"{PUBLIC_URL}/api/meta", timeout=20)
+        sched.add_job(_safe(_ping, "keepalive"), "interval", minutes=KEEPALIVE_MINUTES,
+                      **common, id="keepalive")
+
     # الموقع والنفق الأول — مايستنوش أي حاجة تخص تيليجرام
     if WEB_ENABLED:
         from gold import web
@@ -205,12 +228,24 @@ def cmd_run():
         sched.start()
     except (KeyboardInterrupt, SystemExit):
         log.info("تم الإيقاف")
+        if CLOUD_BACKUP_MINUTES and cloud_store.enabled():
+            _safe(cloud_store.backup, "cloud_backup")()  # Ctrl+C / إيقاف عادي
+
+
+def cmd_cloud_backup():
+    from gold import cloud_store
+    if not cloud_store.enabled():
+        print("حط DATA_REPO و DATA_REPO_TOKEN في .env الأول")
+        sys.exit(1)
+    print(cloud_store.backup(force_models=True) or "مترفعش حاجة")
 
 
 def main():
     setup_logging()
-    db.init_db()
     cmd = sys.argv[1] if len(sys.argv) > 1 else "run"
+    from gold import cloud_store
+    cloud_store.restore_if_needed()  # لازم قبل init_db: سيرفر جديد هارده فاضي
+    db.init_db()
     from gold import evaluation, report, scraper
     actions = {
         "run": cmd_run,
@@ -228,6 +263,7 @@ def main():
         "signal": report.send_signal,
         "chatid": cmd_chatid,
         "export": cmd_export,
+        "cloud-backup": cmd_cloud_backup,
     }
     if cmd not in actions:
         print(__doc__)

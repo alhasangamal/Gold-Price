@@ -65,11 +65,23 @@ RATE_LIMIT_PER_MIN = int(os.getenv("RATE_LIMIT_PER_MIN", "6"))
 
 # --- الموقع ---
 OWNER_NAME = os.getenv("OWNER_NAME", "الحسن جمال")  # صاحب الموقع (بيظهر في الهيدر والفوتر)
-# نشر الموقع على النت بلينك فوري (Cloudflare Quick Tunnel)
-TUNNEL_ENABLED = os.getenv("TUNNEL_ENABLED", "1") == "1"
+# Render (سيرفر مجاني) بيحط RENDER=true و PORT و RENDER_EXTERNAL_URL لوحده
+ON_RENDER = bool(os.getenv("RENDER"))
+# نشر الموقع على النت بلينك فوري (Cloudflare Quick Tunnel) — مش محتاجينه على السيرفر
+TUNNEL_ENABLED = os.getenv("TUNNEL_ENABLED", "0" if ON_RENDER else "1") == "1"
+# على السيرفر: لينك ثابت للموقع بدل النفق المؤقت
+PUBLIC_URL = (os.getenv("PUBLIC_URL") or os.getenv("RENDER_EXTERNAL_URL") or "").strip().rstrip("/")
 WEB_ENABLED = os.getenv("WEB_ENABLED", "1") == "1"
-WEB_HOST = os.getenv("WEB_HOST", "127.0.0.1")  # 0.0.0.0 عشان أجهزة الشبكة توصله
-WEB_PORT = int(os.getenv("WEB_PORT", "8000"))
+WEB_HOST = os.getenv("WEB_HOST", "0.0.0.0" if os.getenv("PORT") else "127.0.0.1")
+WEB_PORT = int(os.getenv("WEB_PORT") or os.getenv("PORT") or "8000")
+# بينادي الموقع كل كام دقيقة عشان Render المجاني مايناموش (0 = مقفول)
+KEEPALIVE_MINUTES = int(os.getenv("KEEPALIVE_MINUTES", "5" if ON_RENDER else "0"))
+
+# --- حفظ الداتا في GitHub (لأن هارد Render المجاني بيتمسح) ---
+DATA_REPO = os.getenv("DATA_REPO", "").strip()            # owner/repo (خاص)
+DATA_REPO_TOKEN = os.getenv("DATA_REPO_TOKEN", "").strip()
+# الرفع التلقائي شغال على السيرفر بس، عشان نسخة الجهاز ماتكتبش فوق داتا السيرفر
+CLOUD_BACKUP_MINUTES = int(os.getenv("CLOUD_BACKUP_MINUTES", "10" if ON_RENDER else "0"))
 
 KARATS = ("24", "21", "18")
 KARAT_COLORS = {"24": "#C9A227", "21": "#B5651D", "18": "#7A6F5A"}

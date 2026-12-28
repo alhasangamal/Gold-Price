@@ -1,0 +1,29 @@
+# Render Blueprint — المشروع كله (سحب + بوت + موقع + ذكاء) في خدمة مجانية واحدة
+# الداتا بتتحفظ في ريبو GitHub خاص (DATA_REPO) لأن هارد Render المجاني بيتمسح
+services:
+  - type: web
+    name: lahza-gold
+    runtime: python
+    plan: free
+    region: frankfurt          # أقرب منطقة لمصر
+    branch: main
+    buildCommand: pip install -r requirements.txt
+    startCommand: python main.py run
+    healthCheckPath: /api/meta
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.13.1"
+      - key: PYTHONIOENCODING
+        value: utf-8
+      - key: PYTHONUNBUFFERED
+        value: "1"
+      - key: DATA_REPO
+        value: alhasangamal/gold-data
+      # القيم السرية دي بتتكتب في لوحة Render وقت الإنشاء (مش في الكود)
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_CHAT_ID
+        sync: false
+      - key: DATA_REPO_TOKEN
+        sync: false

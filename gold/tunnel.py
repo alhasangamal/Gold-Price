@@ -39,6 +39,9 @@ def find_cloudflared() -> str | None:
 
 
 def public_url() -> str | None:
+    from .config import PUBLIC_URL
+    if PUBLIC_URL:  # سيرفر بلينك ثابت
+        return PUBLIC_URL
     if _state["url"]:
         return _state["url"]
     try:

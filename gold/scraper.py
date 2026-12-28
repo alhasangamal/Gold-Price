@@ -165,7 +165,12 @@ def backfill_history(full: bool = False) -> int:
     """
     today = datetime.now(TZ).date()
     last = db.last_daily_date()
-    if full or not last or last < "2023-01-01":
+    # بنحكم بأول يوم عندنا مش بآخر يوم: أول قراءة لحظية على سيرفر جديد بتسجل
+    # "النهارده" قبل التاريخ، فكان بيفتكر إن الداتا موجودة ويحمّل 7 أيام بس
+    df = db.daily_df()
+    first = df.index.min().date() if not df.empty else None
+    shallow = first is None or first > date.fromisoformat(HISTORY_START) + timedelta(days=30)
+    if full or not last or last < "2023-01-01" or shallow:
         ranges = [(date.fromisoformat(HISTORY_START), today)]
     else:
         recent = [today - timedelta(days=i) for i in range(1, 8)]
