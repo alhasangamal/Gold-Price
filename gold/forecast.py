@@ -13,6 +13,8 @@ import json
 import logging
 from datetime import datetime, timedelta
 
+import threading
+
 import joblib
 import numpy as np
 import pandas as pd
@@ -127,9 +129,21 @@ def train() -> dict:
     return bundle
 
 
+_train_lock = threading.RLock()
+
+
 def load_or_train(max_age_hours: float = 30) -> dict:
+    with _train_lock:  # مايتدربش مرتين في نفس الوقت (الموقع + المهام)
+        return _load_or_train(max_age_hours)
+
+
+def _load_or_train(max_age_hours: float) -> dict:
     if MODEL_PATH.exists():
-        b = joblib.load(MODEL_PATH)
+        try:
+            b = joblib.load(MODEL_PATH)
+        except Exception as e:  # موديل محفوظ بنسخة مكتبات تانية → ندرّب من جديد
+            logging.getLogger(__name__).warning("الموديل المحفوظ مش بيفتح (%s) — هدرّب من جديد", e)
+            return train()
         age = datetime.now(TZ) - datetime.fromisoformat(b["trained_at"])
         if age < timedelta(hours=max_age_hours):
             return b
